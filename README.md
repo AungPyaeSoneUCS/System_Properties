@@ -31,7 +31,6 @@
 - [🌍 Web Version & Deploy](#-web-version--deploy)
 - [🔒 Privacy & Security](#-privacy--security)
 - [🧭 Browser Support](#-browser-support)
-- [🤝 Contributors](#-contributors)
 
 ---
 
@@ -176,9 +175,3 @@ For the best browser-edition experience, use a recent version of:
 - Mozilla Firefox
 - Safari (some hardware, battery and network-information APIs may vary)
 
----
-
-## 🤝 Contributors
-
-- [Gemini](https://gemini.google.com/) — Angular v1.0
-- [Aung Pyae Sone](https://github.com/AungPyaeSoneUCS) — v1.2 Next.js, v1.3 Python, tooling & deployment
