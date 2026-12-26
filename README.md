@@ -17,6 +17,7 @@ It is published from the `gh-pages` branch via GitHub Pages; run `npm run deploy
 | --- | --- | --- | --- |
 | v1.0 (original) | `/` | Angular 21 | Live on GitHub Pages |
 | v1.2 | [`v1.2/`](v1.2/README.md) | Next.js 16 / React 19 | Local dev server (`run.bat` / `run.sh`) |
+| v1.3 | [`v1.3/`](v1.3/README.md) | Python 3 (stdlib) | Local server (`run.bat` / `run.sh`) |
 
 ## Features
 
