@@ -37,14 +37,15 @@
 
 ## ✨ Features
 
-Unlike the browser-sandboxed Angular (v1.0) and Next.js (v1.2) editions, the Python version reads real host properties directly from the OS and serves them on a terminal-style local web dashboard. Uses only the Python standard library; [`psutil`](https://pypi.org/project/psutil/) is optional and enriches memory/battery reporting when installed.
+Unlike the browser-sandboxed Angular (v1.0) and Next.js (v1.2) editions, the Python version reads **full host PC info and live status** directly from the OS and serves them on a terminal-style local web dashboard. Uses only the Python standard library; [`psutil`](https://pypi.org/project/psutil/) is optional and unlocks CPU/process/partition/network-I/O/sensor details.
 
-- **🖥️ Compute & OS:** CPU logical cores, OS/system/release/architecture, GPU renderer, hostname.
-- **🧠 Memory & Storage:** Total & available RAM (`psutil`, Win32 API, `/proc/meminfo`, `sysctl`) and disk total/used/free.
-- **📡 Network:** Public IP, ISP/ASN, approximate city/country, local IP and hostname.
-- **📍 Geo Tracker:** Approximate coordinates derived from the public IP lookup.
-- **🔋 Power Cell:** Battery level and charging state where available.
-- **🔄 Re-scan:** Refresh telemetry on demand from the UI.
+- **🖥️ Compute & OS:** Logical & physical CPU cores, CPU model/frequency/load/per-core usage, load average, OS name/release/version/architecture/bitness, hostname, user, Python version, display resolution, GPU vendor/renderer/driver.
+- **🧠 Memory & Storage:** RAM total/used/available/free/load %, swap total/used/load %, home disk total/used/free/load %, disk partitions (device, mount, fs type, capacity, usage), disk read/write totals & operation counts.
+- **📡 Network:** Public & local IP, ISP/ASN, city/region/country/postal, network interfaces (MAC, IPv4/IPv6, link status/speed/duplex/MTU), traffic bytes/packets/errors/drops, active connection count.
+- **📍 Geo Tracker:** Approximate coordinates and timezone derived from the public IP lookup.
+- **🔋 Power Cell:** Battery level, charging/plugged state and time left where available.
+- **📊 System Status:** Online state, local/UTC time, timezone, boot time & uptime, CPU/RAM/disk load percentages, process & thread counts, collector mode, temperature & fan sensors (when exposed by the OS).
+- **🔄 Re-scan:** Refresh all telemetry on demand from the UI.
 
 ---
 

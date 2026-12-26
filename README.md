@@ -60,12 +60,18 @@ It is published from the `gh-pages` branch via GitHub Pages; run `npm run deploy
 
 ## ✨ Features
 
-- **🖥️ Compute & OS:** CPU logical cores, OS platform/architecture, GPU renderer (WebGL / OS query), screen resolution, hostname.
-- **🧠 Memory & Storage:** Approximate device RAM, JS heap usage/limit, origin storage quota & usage, system RAM and disk space.
-- **📡 Network Identity:** Public IP, ISP/ASN, city/country, downlink speed, RTT, effective connection type.
-- **📍 Geolocation:** Coordinates and accuracy (browser permission) or approximate IP geolocation.
-- **🔋 Power Cell:** Battery level and charging status where supported.
+Every edition collects a full PC profile plus live health/status indicators:
+
+- **🖥️ Compute & OS:** Logical/physical CPU cores, CPU model, frequency, load & per-core usage, load average, OS/platform/version/architecture/bitness, hostname & user, display resolution, GPU vendor/renderer/driver, timezone, languages, client brands, user agent.
+- **🧠 Memory & Storage:** System RAM total/used/available/free/load %, swap usage, JS heap used/total/limit/load %, origin storage quota/usage/load %, persistence flag, disk partitions with filesystem/capacity/usage, disk read/write totals & I/O ops.
+- **📡 Network Identity:** Public & local IP, ISP/ASN, city/region/country/postal, IP timezone & coordinates, network interfaces (MAC, IPv4/IPv6, link speed, duplex, MTU, up/down), bytes/packets/errors/drops, downlink, RTT, effective type, Save-Data, online status.
+- **📍 Geolocation:** Precise coordinates and accuracy (browser permission) or approximate IP geolocation + permission state.
+- **🔋 Power Cell:** Battery level, charging/plugged state, time to full/remaining where supported.
+- **📊 System Status:** Uptime, boot time, local/UTC time, CPU/RAM/disk load percentages, process & thread counts, temperature/fan sensors (where exposed), frame rate, navigation timing (DNS/TCP/TLS/TTFB/load), secure context, cookies, DNT, color scheme.
 - **🔄 Re-scan:** Refresh telemetry directly from the UI.
+
+> [!IMPORTANT]
+> Browser editions (v1.0 / v1.2) are sandboxed, so OS-level values such as CPU load, physical cores, disk partitions and temperature are unavailable there; the Python edition (v1.3) queries the host OS directly and reports them.
 
 ---
 

@@ -10,125 +10,98 @@
     <!-- Compute Module -->
     <section class="module">
       <h2>// COMPUTE_NODE</h2>
-      <div class="data-row">
-        <label>CORES:</label>
-        <span class="value">{{ s.compute.cores }}</span>
-      </div>
-      <div class="data-row">
-        <label>PLATFORM:</label>
-        <span class="value">{{ s.compute.platform }}</span>
-      </div>
-      <div class="data-row">
-        <label>GPU:</label>
-        <span class="value">{{ s.compute.gpuRenderer }}</span>
-      </div>
-      <div class="data-row">
-        <label>RES:</label>
-        <span class="value">{{ s.compute.screenResolution }}</span>
-      </div>
+      <div class="data-row"><label>CORES:</label><span class="value">{{ s.compute.cores }}</span></div>
+      <div class="data-row"><label>PLATFORM:</label><span class="value">{{ s.compute.platform }}</span></div>
+      <div class="data-row"><label>ARCH:</label><span class="value">{{ s.compute.arch }} ({{ s.compute.bitness }})</span></div>
+      <div class="data-row"><label>DEVICE MODEL:</label><span class="value">{{ s.compute.model }}</span></div>
+      <div class="data-row"><label>CLIENT BRANDS:</label><span class="value">{{ s.compute.brands }}</span></div>
+      <div class="data-row"><label>GPU VENDOR:</label><span class="value">{{ s.compute.gpuVendor }}</span></div>
+      <div class="data-row"><label>GPU RENDERER:</label><span class="value">{{ s.compute.gpuRenderer }}</span></div>
+      <div class="data-row"><label>WEBGL:</label><span class="value">{{ s.compute.webglVersion }}</span></div>
+      <div class="data-row"><label>SCREEN:</label><span class="value">{{ s.compute.screenResolution }}</span></div>
+      <div class="data-row"><label>AVAILABLE:</label><span class="value">{{ s.compute.availResolution }}</span></div>
+      <div class="data-row"><label>COLOR DEPTH:</label><span class="value">{{ s.compute.colorDepth }}</span></div>
+      <div class="data-row"><label>PIXEL RATIO:</label><span class="value">{{ s.compute.pixelRatio }}</span></div>
+      <div class="data-row"><label>ORIENTATION:</label><span class="value">{{ s.compute.orientation }}</span></div>
+      <div class="data-row"><label>TOUCH POINTS:</label><span class="value">{{ s.compute.maxTouchPoints }}</span></div>
+      <div class="data-row"><label>TIMEZONE:</label><span class="value">{{ s.compute.timezone }}</span></div>
+      <div class="data-row"><label>LANGUAGES:</label><span class="value">{{ s.compute.languages }}</span></div>
+      <div class="data-row"><label>USER AGENT:</label><span class="value">{{ s.compute.userAgent }}</span></div>
     </section>
 
     <!-- Memory Module -->
     <section class="module">
       <h2>// MEMORY_BANK</h2>
-      <div class="data-row">
-        <label>RAM (Est)*:</label>
-        <span class="value">{{ s.memory.deviceMemory }}</span>
-      </div>
+      <div class="data-row"><label>RAM (Est)*:</label><span class="value highlight">{{ s.memory.deviceMemory }}</span></div>
       <div class="disclaimer">* Browser sandboxing limits RAM reporting (~8GB max).</div>
-      <div class="data-row">
-        <label>HEAP USED:</label>
-        <span class="value">{{ s.memory.usedJSHeapSize }}</span>
-      </div>
-      <div class="data-row">
-        <label>HEAP TOTAL:</label>
-        <span class="value">{{ s.memory.totalJSHeapSize }}</span>
-      </div>
-      <div class="data-row">
-        <label>STORAGE QUOTA:</label>
-        <span class="value">{{ s.memory.storageQuota }}</span>
-      </div>
+      <div class="data-row"><label>HEAP USED:</label><span class="value">{{ s.memory.usedJSHeapSize }}</span></div>
+      <div class="data-row"><label>HEAP TOTAL:</label><span class="value">{{ s.memory.totalJSHeapSize }}</span></div>
+      <div class="data-row"><label>HEAP LIMIT:</label><span class="value">{{ s.memory.jsHeapSizeLimit }}</span></div>
+      <div class="data-row"><label>HEAP LOAD:</label><span class="value" [class.highlight]="s.memory.heapUsagePct !== 'N/A'">{{ s.memory.heapUsagePct }}</span></div>
+      <div class="data-row"><label>STORAGE QUOTA:</label><span class="value">{{ s.memory.storageQuota }}</span></div>
+      <div class="data-row"><label>STORAGE USED:</label><span class="value">{{ s.memory.storageUsage }}</span></div>
+      <div class="data-row"><label>STORAGE LOAD:</label><span class="value">{{ s.memory.storageUsagePct }}</span></div>
+      <div class="data-row"><label>PERSISTED:</label><span class="value">{{ s.memory.storagePersisted }}</span></div>
     </section>
 
     <!-- Network Module -->
     <section class="module">
       <h2>// NET_INTERFACE</h2>
-      <div class="data-row">
-        <label>PUBLIC IP:</label>
-        <span class="value highlight">{{ s.network.ip }}</span>
-      </div>
-      <div class="data-row">
-        <label>ISP:</label>
-        <span class="value">{{ s.network.isp }}</span>
-      </div>
-      <div class="data-row">
-        <label>LOCATION:</label>
-        <span class="value">{{ s.network.city }}, {{ s.network.country }}</span>
-      </div>
-      <div class="data-row">
-        <label>DOWNLINK:</label>
-        <span class="value">{{ s.network.downlink }}</span>
-      </div>
-      <div class="data-row">
-        <label>RTT:</label>
-        <span class="value">{{ s.network.rtt }}</span>
-      </div>
-      <div class="data-row">
-        <label>TYPE:</label>
-        <span class="value">{{ s.network.effectiveType | uppercase }}</span>
-      </div>
+      <div class="data-row"><label>STATUS:</label><span class="value" [class.highlight]="s.network.online">{{ s.network.online ? 'CONNECTED' : 'OFFLINE' }}</span></div>
+      <div class="data-row"><label>PUBLIC IP:</label><span class="value highlight">{{ s.network.ip }}</span></div>
+      <div class="data-row"><label>ISP:</label><span class="value">{{ s.network.isp }}</span></div>
+      <div class="data-row"><label>ASN:</label><span class="value">{{ s.network.asn }}</span></div>
+      <div class="data-row"><label>CITY / REGION:</label><span class="value">{{ s.network.city }}, {{ s.network.region }}</span></div>
+      <div class="data-row"><label>COUNTRY / ZIP:</label><span class="value">{{ s.network.country }} {{ s.network.postal }}</span></div>
+      <div class="data-row"><label>IP TIMEZONE:</label><span class="value">{{ s.network.timezone }}</span></div>
+      <div class="data-row"><label>IP COORDS:</label><span class="value">{{ s.network.latitude }}, {{ s.network.longitude }}</span></div>
+      <div class="data-row"><label>DOWNLINK:</label><span class="value">{{ s.network.downlink }}</span></div>
+      <div class="data-row"><label>RTT:</label><span class="value">{{ s.network.rtt }}</span></div>
+      <div class="data-row"><label>EFFECTIVE TYPE:</label><span class="value">{{ s.network.effectiveType | uppercase }}</span></div>
+      <div class="data-row"><label>CONNECTION:</label><span class="value">{{ s.network.connectionType | uppercase }}</span></div>
+      <div class="data-row"><label>SAVE-DATA:</label><span class="value">{{ s.network.saveData ? 'ON' : 'OFF' }}</span></div>
     </section>
 
     <!-- Geolocation Module -->
     <section class="module">
       <h2>// GEO_TRACKER</h2>
-      <div class="data-row">
-        <label>STATUS:</label>
-        <span class="value" [class.highlight]="s.location.status === 'Granted'">
-          {{ s.location.status | uppercase }}
-        </span>
-      </div>
-      <div class="data-row">
-        <label>CITY:</label>
-        <span class="value">{{ s.network.city }}</span>
-      </div>
-      <div class="data-row">
-        <label>COUNTRY:</label>
-        <span class="value">{{ s.network.country }}</span>
-      </div>
-      <div class="data-row">
-        <label>LATITUDE:</label>
-        <span class="value">{{ s.location.latitude }}</span>
-      </div>
-      <div class="data-row">
-        <label>LONGITUDE:</label>
-        <span class="value">{{ s.location.longitude }}</span>
-      </div>
-      <div class="data-row">
-        <label>ACCURACY:</label>
-        <span class="value">{{ s.location.accuracy }}</span>
-      </div>
+      <div class="data-row"><label>STATUS:</label><span class="value" [class.highlight]="s.location.status === 'Granted'">{{ s.location.status | uppercase }}</span></div>
+      <div class="data-row"><label>PERMISSION:</label><span class="value">{{ s.location.permission | uppercase }}</span></div>
+      <div class="data-row"><label>CITY:</label><span class="value">{{ s.network.city }}</span></div>
+      <div class="data-row"><label>COUNTRY:</label><span class="value">{{ s.network.country }}</span></div>
+      <div class="data-row"><label>LATITUDE:</label><span class="value">{{ s.location.latitude }}</span></div>
+      <div class="data-row"><label>LONGITUDE:</label><span class="value">{{ s.location.longitude }}</span></div>
+      <div class="data-row"><label>ACCURACY:</label><span class="value">{{ s.location.accuracy }}</span></div>
     </section>
 
     <!-- Battery Module -->
     <section class="module" *ngIf="s.battery.supported">
       <h2>// POWER_CELL</h2>
-      <div class="data-row">
-        <label>LEVEL:</label>
-        <span class="value" [class.highlight]="s.battery.charging === 'Yes'">{{ s.battery.level }}</span>
-      </div>
-      <div class="data-row">
-        <label>CHARGING:</label>
-        <span class="value">{{ s.battery.charging | uppercase }}</span>
-      </div>
-      <div class="data-row" *ngIf="s.battery.charging === 'Yes'">
-        <label>TIME TO FULL:</label>
-        <span class="value">{{ s.battery.chargingTime }}</span>
-      </div>
-      <div class="data-row" *ngIf="s.battery.charging === 'No'">
-        <label>REMAINING:</label>
-        <span class="value">{{ s.battery.dischargingTime }}</span>
-      </div>
+      <div class="data-row"><label>LEVEL:</label><span class="value" [class.highlight]="s.battery.charging === 'Yes'">{{ s.battery.level }}</span></div>
+      <div class="data-row"><label>CHARGING:</label><span class="value">{{ s.battery.charging | uppercase }}</span></div>
+      <div class="data-row" *ngIf="s.battery.charging === 'Yes'"><label>TIME TO FULL:</label><span class="value">{{ s.battery.chargingTime }}</span></div>
+      <div class="data-row" *ngIf="s.battery.charging === 'No'"><label>REMAINING:</label><span class="value">{{ s.battery.dischargingTime }}</span></div>
+    </section>
+
+    <!-- Runtime / Status Module -->
+    <section class="module">
+      <h2>// SYSTEM_STATUS</h2>
+      <div class="data-row"><label>FRAME RATE:</label><span class="value highlight">{{ s.runtime.fps }}</span></div>
+      <div class="data-row"><label>PAGE UPTIME:</label><span class="value">{{ s.runtime.pageUptime }}</span></div>
+      <div class="data-row"><label>DOM READY:</label><span class="value">{{ s.runtime.domContentLoaded }}</span></div>
+      <div class="data-row"><label>LOAD TIME:</label><span class="value">{{ s.runtime.loadTime }}</span></div>
+      <div class="data-row"><label>DNS LOOKUP:</label><span class="value">{{ s.runtime.dnsTime }}</span></div>
+      <div class="data-row"><label>TCP HANDSHAKE:</label><span class="value">{{ s.runtime.tcpTime }}</span></div>
+      <div class="data-row"><label>TLS HANDSHAKE:</label><span class="value">{{ s.runtime.tlsTime }}</span></div>
+      <div class="data-row"><label>TTFB:</label><span class="value">{{ s.runtime.responseTime }}</span></div>
+      <div class="data-row"><label>VIEWPORT:</label><span class="value">{{ s.runtime.viewport }}</span></div>
+      <div class="data-row"><label>SECURE CONTEXT:</label><span class="value">{{ s.runtime.secureContext }}</span></div>
+      <div class="data-row"><label>CROSS-ORIGIN ISO:</label><span class="value">{{ s.runtime.crossOriginIsolated }}</span></div>
+      <div class="data-row"><label>COOKIES:</label><span class="value">{{ s.runtime.cookieEnabled }}</span></div>
+      <div class="data-row"><label>DNT:</label><span class="value">{{ s.runtime.doNotTrack }}</span></div>
+      <div class="data-row"><label>COLOR SCHEME:</label><span class="value">{{ s.runtime.colorScheme }}</span></div>
+      <div class="data-row"><label>REDUCED MOTION:</label><span class="value">{{ s.runtime.reducedMotion }}</span></div>
+      <div class="data-row"><label>MOBILE:</label><span class="value">{{ s.runtime.mobile }}</span></div>
     </section>
   </div>
 

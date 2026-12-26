@@ -54,31 +54,52 @@ export default function Display() {
             <h2>// COMPUTE_NODE</h2>
             <Row label="CORES" value={specs.compute.cores} />
             <Row label="PLATFORM" value={specs.compute.platform} />
-            <Row label="GPU" value={specs.compute.gpuRenderer} />
-            <Row label="RES" value={specs.compute.screenResolution} />
+            <Row label="ARCH" value={`${specs.compute.arch} (${specs.compute.bitness})`} />
+            <Row label="DEVICE MODEL" value={specs.compute.model} />
+            <Row label="CLIENT BRANDS" value={specs.compute.brands} />
+            <Row label="GPU VENDOR" value={specs.compute.gpuVendor} />
+            <Row label="GPU RENDERER" value={specs.compute.gpuRenderer} />
+            <Row label="WEBGL" value={specs.compute.webglVersion} />
+            <Row label="SCREEN" value={specs.compute.screenResolution} />
+            <Row label="AVAILABLE" value={specs.compute.availResolution} />
+            <Row label="COLOR DEPTH" value={specs.compute.colorDepth} />
+            <Row label="PIXEL RATIO" value={specs.compute.pixelRatio} />
+            <Row label="ORIENTATION" value={specs.compute.orientation} />
+            <Row label="TOUCH POINTS" value={specs.compute.maxTouchPoints} />
+            <Row label="TIMEZONE" value={specs.compute.timezone} />
+            <Row label="LANGUAGES" value={specs.compute.languages} />
             <Row label="USER AGENT" value={specs.compute.userAgent} />
           </section>
 
           <section className="module">
             <h2>// MEMORY_BANK</h2>
-            <Row label="RAM (Est)*" value={specs.memory.deviceMemory} />
+            <Row label="RAM (Est)*" value={specs.memory.deviceMemory} highlight />
             <div className="disclaimer">* Browser sandboxing limits RAM reporting (~8GB max).</div>
             <Row label="HEAP USED" value={specs.memory.usedJSHeapSize} />
             <Row label="HEAP TOTAL" value={specs.memory.totalJSHeapSize} />
             <Row label="HEAP LIMIT" value={specs.memory.jsHeapSizeLimit} />
+            <Row label="HEAP LOAD" value={specs.memory.heapUsagePct} highlight={specs.memory.heapUsagePct !== 'N/A'} />
             <Row label="STORAGE QUOTA" value={specs.memory.storageQuota} />
             <Row label="STORAGE USED" value={specs.memory.storageUsage} />
+            <Row label="STORAGE LOAD" value={specs.memory.storageUsagePct} />
+            <Row label="PERSISTED" value={specs.memory.storagePersisted} />
           </section>
 
           <section className="module">
             <h2>// NET_INTERFACE</h2>
+            <Row label="STATUS" value={specs.network.online ? 'CONNECTED' : 'OFFLINE'} highlight={specs.network.online} />
             <Row label="PUBLIC IP" value={specs.network.ip} highlight />
             <Row label="ISP" value={specs.network.isp} />
-            <Row label="LOCATION" value={`${specs.network.city}, ${specs.network.country}`} />
+            <Row label="ASN" value={specs.network.asn} />
+            <Row label="CITY / REGION" value={`${specs.network.city}, ${specs.network.region}`} />
+            <Row label="COUNTRY / ZIP" value={`${specs.network.country} ${specs.network.postal}`} />
+            <Row label="IP TIMEZONE" value={specs.network.timezone} />
+            <Row label="IP COORDS" value={`${specs.network.latitude}, ${specs.network.longitude}`} />
             <Row label="DOWNLINK" value={specs.network.downlink} />
             <Row label="RTT" value={specs.network.rtt} />
-            <Row label="TYPE" value={specs.network.effectiveType.toUpperCase()} />
-            <Row label="SAVE DATA" value={specs.network.saveData ? 'YES' : 'NO'} />
+            <Row label="EFFECTIVE TYPE" value={specs.network.effectiveType.toUpperCase()} />
+            <Row label="CONNECTION" value={specs.network.connectionType.toUpperCase()} />
+            <Row label="SAVE-DATA" value={specs.network.saveData ? 'ON' : 'OFF'} />
           </section>
 
           <section className="module">
@@ -88,6 +109,7 @@ export default function Display() {
               value={specs.location.status.toUpperCase()}
               highlight={specs.location.status === 'Granted'}
             />
+            <Row label="PERMISSION" value={specs.location.permission.toUpperCase()} />
             <Row label="CITY" value={specs.network.city} />
             <Row label="COUNTRY" value={specs.network.country} />
             <Row label="LATITUDE" value={specs.location.latitude} />
@@ -111,6 +133,26 @@ export default function Display() {
               )}
             </section>
           )}
+
+          <section className="module">
+            <h2>// SYSTEM_STATUS</h2>
+            <Row label="FRAME RATE" value={specs.runtime.fps} highlight />
+            <Row label="PAGE UPTIME" value={specs.runtime.pageUptime} />
+            <Row label="DOM READY" value={specs.runtime.domContentLoaded} />
+            <Row label="LOAD TIME" value={specs.runtime.loadTime} />
+            <Row label="DNS LOOKUP" value={specs.runtime.dnsTime} />
+            <Row label="TCP HANDSHAKE" value={specs.runtime.tcpTime} />
+            <Row label="TLS HANDSHAKE" value={specs.runtime.tlsTime} />
+            <Row label="TTFB" value={specs.runtime.responseTime} />
+            <Row label="VIEWPORT" value={specs.runtime.viewport} />
+            <Row label="SECURE CONTEXT" value={specs.runtime.secureContext} />
+            <Row label="CROSS-ORIGIN ISO" value={specs.runtime.crossOriginIsolated} />
+            <Row label="COOKIES" value={specs.runtime.cookieEnabled} />
+            <Row label="DNT" value={specs.runtime.doNotTrack} />
+            <Row label="COLOR SCHEME" value={specs.runtime.colorScheme} />
+            <Row label="REDUCED MOTION" value={specs.runtime.reducedMotion} />
+            <Row label="MOBILE" value={specs.runtime.mobile} />
+          </section>
         </div>
       )}
 

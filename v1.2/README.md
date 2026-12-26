@@ -36,14 +36,18 @@
 
 ## ✨ Features
 
-A Next.js 16 / React 19 re-implementation of the System-Probe dashboard with the same terminal/cyberpunk UI and browser-sandboxed telemetry collection, plus extra detail rows:
+A Next.js 16 / React 19 re-implementation of the System-Probe dashboard with the same terminal/cyberpunk UI and expanded browser-sandboxed telemetry:
 
-- **🖥️ Compute & OS:** Logical cores, platform/architecture, GPU renderer (WebGL), screen resolution, user agent.
-- **🧠 Memory & Storage:** Approximate device RAM, JS heap used/total/limit, origin storage quota & usage.
-- **📡 Network:** Public IP, ISP/ASN, city/country, downlink, RTT, effective type, Save-Data.
-- **📍 Geolocation:** Optional coordinates and accuracy (browser permission required).
-- **🔋 Power Cell:** Battery level and charging status where supported.
-- **🔄 Re-scan:** Refresh telemetry on demand.
+- **🖥️ Compute & OS:** Logical cores, platform/architecture/bitness, device model, client brands, GPU vendor/renderer/WebGL version, screen & available resolution, color depth, pixel ratio, orientation, touch points, timezone, languages, user agent.
+- **🧠 Memory & Storage:** Approximate device RAM, JS heap used/total/limit/load %, origin storage quota/usage/load %, storage persistence.
+- **📡 Network:** Online status, public IP, ISP/ASN, city/region/country/postal, IP timezone & coordinates, downlink, RTT, effective type, connection type, Save-Data.
+- **📍 Geolocation:** Coordinates, accuracy and permission state (browser permission required).
+- **🔋 Power Cell:** Battery level, charging status, time to full/remaining where supported.
+- **📊 System Status:** Frame rate (FPS), page uptime, DOM/load timing, DNS/TCP/TLS/TTFB, viewport, secure context, cross-origin isolation, cookies, DNT, color scheme, reduced motion, mobile.
+- **🔄 Re-scan:** Refresh all telemetry on demand.
+
+> [!NOTE]
+> Browser sandboxing hides OS-level metrics (CPU load, physical cores, disk partitions, temperatures). For full host PC info and status, see the [Python v1.3 edition](../v1.3/README.md).
 
 ---
 

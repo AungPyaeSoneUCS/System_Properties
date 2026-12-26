@@ -90,6 +90,16 @@ header .status.blink {
   opacity: 0.8;
 }
 
+.subhead {
+  margin: 1rem 0 0.3rem;
+  padding-bottom: 0.2rem;
+  color: #0ff;
+  border-bottom: 1px dotted #0ff;
+  font-size: 0.8rem;
+  font-weight: bold;
+  word-break: break-word;
+}
+
 .data-row {
   display: flex;
   justify-content: space-between;
