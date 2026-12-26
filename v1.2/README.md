@@ -1,40 +1,102 @@
-# System-Probe v1.2 (Next.js Edition)
+<p align="center">
+  <img src="assets/header.svg" alt="System-Probe v1.2 animated terminal banner" width="900">
+</p>
 
-A Next.js 16 / React 19 re-implementation of the System-Probe diagnostic dashboard, versioned as **v1.2.0**. It keeps the terminal/cyberpunk UI and the same browser-sandboxed telemetry collection as the Angular version, with a few extra rows (User Agent, heap limit, storage usage, Save-Data).
+<h1 align="center">System-Probe <code>v1.2</code></h1>
 
-## Quick start
+<p align="center">
+  <strong>Next.js edition of the terminal-style diagnostic dashboard.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.2.0-00ff41?style=for-the-badge&amp;logo=semver" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&amp;logoColor=white&amp;style=for-the-badge" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&amp;logoColor=black&amp;style=for-the-badge" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&amp;logoColor=white&amp;style=for-the-badge" alt="TypeScript">
+</p>
+
+<p align="center">
+  <a href="../README.md">← Back to System-Probe root</a> ·
+  <a href="../v1.3/README.md">Python v1.3 →</a>
+</p>
+
+> [!NOTE]
+> The animated header is a self-contained SVG (sweeping scanline, blinking cursor, pulsing status and live bars) — no external JS required.
+
+---
+
+## 📑 Contents
+
+- [✨ Features](#-features)
+- [🗂️ Project Structure](#️-project-structure)
+- [🚀 Getting Started](#-getting-started)
+- [🔒 Privacy](#-privacy)
+
+---
+
+## ✨ Features
+
+A Next.js 16 / React 19 re-implementation of the System-Probe dashboard with the same terminal/cyberpunk UI and browser-sandboxed telemetry collection, plus extra detail rows:
+
+- **🖥️ Compute & OS:** Logical cores, platform/architecture, GPU renderer (WebGL), screen resolution, user agent.
+- **🧠 Memory & Storage:** Approximate device RAM, JS heap used/total/limit, origin storage quota & usage.
+- **📡 Network:** Public IP, ISP/ASN, city/country, downlink, RTT, effective type, Save-Data.
+- **📍 Geolocation:** Optional coordinates and accuracy (browser permission required).
+- **🔋 Power Cell:** Battery level and charging status where supported.
+- **🔄 Re-scan:** Refresh telemetry on demand.
+
+---
+
+## 🗂️ Project Structure
+
+```text
+v1.2/
+├── assets/
+│   └── header.svg            # Animated v1.2 terminal banner
+├── app/
+│   ├── globals.css           # Terminal/cyberpunk styling
+│   ├── layout.tsx            # Root layout & metadata
+│   └── page.tsx              # Renders <Display />
+├── components/
+│   └── Display.tsx           # 'use client' dashboard + refresh button
+├── lib/
+│   └── telemetry.ts          # Typed browser API + ipapi.co collection
+├── next.config.ts            # Turbopack root scoped to v1.2
+├── package.json              # version 1.2.0 (dev / build / start / typecheck)
+├── package-lock.json
+├── run.bat / run.sh          # Auto-setup + launch at :3000
+├── tsconfig.json
+└── README.md                 # You are here
+```
+
+---
+
+## 🚀 Getting Started
+
+### ⚡ Quick start (recommended)
 
 - **Windows:** double-click `run.bat`
 - **macOS / Linux:** `bash run.sh` (or `chmod +x run.sh && ./run.sh`)
 
-Both scripts install dependencies on first run and start the dev server at `http://localhost:3000/`, opening your browser automatically.
+Both scripts install dependencies on first run and start the dev server at **`http://localhost:3000/`**, opening your browser automatically. Press `Ctrl+C` to stop.
 
-### Manual setup
+### 🛠️ Manual setup
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000/`.
-
-### Production build
+### 📦 Production build
 
 ```bash
-npm run build
 npm run typecheck
+npm run build
 npm start
 ```
 
-## Features
+---
 
-- **Compute & OS:** CPU logical cores, platform/architecture, GPU renderer (WebGL), screen resolution, user agent.
-- **Memory & Storage:** Approximate device RAM, JS heap used/total/limit, origin storage quota and usage.
-- **Network:** Public IP, ISP/ASN, city/country, downlink, RTT, effective type, Save-Data.
-- **Geolocation:** Optional coordinates and accuracy (browser permission required).
-- **Power Cell:** Battery level and charging status where supported.
-- **Re-scan:** Refresh telemetry on demand.
+## 🔒 Privacy
 
-## Privacy
-
-All hardware/browser data is queried locally via standard Web APIs and displayed only in your browser. The only external request is to `ipapi.co` for public IP and approximate network location. Geolocation is read only if you grant permission.
+All hardware/browser data is queried locally via standard Web APIs and displayed only in your browser. The single outbound request goes to `ipapi.co` for your public IP and approximate network location. Geolocation is read only if you grant permission.

@@ -1,109 +1,178 @@
-# System-Probe
+<p align="center">
+  <img src="assets/header.svg" alt="System-Probe animated terminal banner" width="900">
+</p>
 
-**ng-sys-telemetry**
+<h1 align="center">System-Probe</h1>
 
-A specialized web-based diagnostic dashboard built with **Angular**. The goal is to "crawl" and display hardware and network specifications of the host machine through the lens of the browser's sandboxed APIs.
+<p align="center">
+  <strong>Browser-sandboxed hardware &amp; network diagnostics — now in three editions.</strong>
+</p>
 
-## Live Demo
+<p align="center">
+  <img src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&amp;logoColor=white&amp;style=for-the-badge" alt="Angular 21">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&amp;logoColor=white&amp;style=for-the-badge" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&amp;logoColor=white&amp;style=for-the-badge" alt="Python 3">
+  <img src="https://img.shields.io/badge/GitHub%20Pages-live-0052CC?logo=githubpages&amp;logoColor=white&amp;style=for-the-badge" alt="GitHub Pages">
+  <img src="https://img.shields.io/github/stars/AungPyaeSoneUCS/System_Properties?style=for-the-badge&amp;logo=github" alt="GitHub stars">
+</p>
 
-The latest web version of System-Probe is live and accessible at:
-[https://aungpyaesoneucs.github.io/System_Properties/](https://aungpyaesoneucs.github.io/System_Properties/)
+> [!NOTE]
+> The animated header is a self-contained SVG (sweeping scanline, blinking cursor, pulsing status and live bars) — no external JS required.
+
+---
+
+## 📑 Contents
+
+- [🌐 Live Demo](#-live-demo)
+- [📦 Versions](#-versions)
+- [✨ Features](#-features)
+- [🗂️ Project Structure](#️-project-structure)
+- [🚀 Getting Started](#-getting-started)
+- [🌍 Web Version & Deploy](#-web-version--deploy)
+- [🔒 Privacy & Security](#-privacy--security)
+- [🧭 Browser Support](#-browser-support)
+- [🤝 Contributors](#-contributors)
+
+---
+
+## 🌐 Live Demo
+
+The latest web version of System-Probe is live at:
+
+**[https://aungpyaesoneucs.github.io/System_Properties/](https://aungpyaesoneucs.github.io/System_Properties/)**
 
 It is published from the `gh-pages` branch via GitHub Pages; run `npm run deploy` to publish updates.
 
-## Versions
+---
 
-| Version | Directory | Stack | Status |
+## 📦 Versions
+
+| Version | Directory | Stack | How to run |
 | --- | --- | --- | --- |
-| v1.0 (original) | `/` | Angular 21 | Live on GitHub Pages |
-| v1.2 | [`v1.2/`](v1.2/README.md) | Next.js 16 / React 19 | Local dev server (`run.bat` / `run.sh`) |
-| v1.3 | [`v1.3/`](v1.3/README.md) | Python 3 (stdlib) | Local server (`run.bat` / `run.sh`) |
+| **v1.0** (original) | `/` | Angular 21 | `run.bat` / `run.sh` or GitHub Pages |
+| **v1.2** | [`v1.2/`](v1.2/README.md) | Next.js 16 / React 19 | `v1.2/run.bat` / `v1.2/run.sh` |
+| **v1.3** | [`v1.3/`](v1.3/README.md) | Python 3 (stdlib) | `v1.3/run.bat` / `v1.3/run.sh` |
 
-## Features
+> [!TIP]
+> The Angular and Next.js editions read what the browser sandbox exposes. The Python edition queries the host OS directly and serves the results on a local dashboard.
 
-- **Compute & OS:** CPU logical core count, OS platform/architecture, GPU renderer (WebGL), screen resolution.
-- **Memory & Storage:** Approximate device RAM, JS heap usage/limit, origin storage quota and usage.
-- **Network Identity:** Public IP, ISP/ASN, city/country lookup, downlink speed, RTT and effective connection type.
-- **Geolocation:** Optional latitude/longitude and accuracy (requests browser permission).
-- **Power Cell:** Battery level and charging status where the Battery Status API is supported.
-- **Re-scan:** Refresh all telemetry from the UI at any time.
+---
 
-## Technical Stack
+## ✨ Features
 
-- **Framework:** Angular (v21+)
-- **Platform:** GitHub Pages
-- **Key APIs:** `Navigator`, `Performance`, `StorageManager`, `WebGL`, `Geolocation`, `Battery Status`, `Network Information`, `ipapi.co`
+- **🖥️ Compute & OS:** CPU logical cores, OS platform/architecture, GPU renderer (WebGL / OS query), screen resolution, hostname.
+- **🧠 Memory & Storage:** Approximate device RAM, JS heap usage/limit, origin storage quota & usage, system RAM and disk space.
+- **📡 Network Identity:** Public IP, ISP/ASN, city/country, downlink speed, RTT, effective connection type.
+- **📍 Geolocation:** Coordinates and accuracy (browser permission) or approximate IP geolocation.
+- **🔋 Power Cell:** Battery level and charging status where supported.
+- **🔄 Re-scan:** Refresh telemetry directly from the UI.
 
-## Architecture
+---
 
-The application follows a service-oriented architecture:
-- **TelemetryService** (`src/app/services/telemetry.ts`): Handles data polling and async fetches.
-- **DisplayComponent** (`src/app/components/display/`): High-density grid UI (Terminal/Cyberpunk aesthetic).
+## 🗂️ Project Structure
 
-## Getting Started
+```text
+System-Probe/
+├── assets/
+│   └── header.svg                 # Animated terminal banner (this README)
+├── public/
+│   └── favicon.ico
+├── src/                           # v1.0 — Angular 21 application
+│   ├── app/
+│   │   ├── components/display/    # Terminal grid UI (+ specs)
+│   │   ├── services/telemetry.ts  # Browser API + ipapi.co collection
+│   │   ├── app.config.ts
+│   │   ├── app.html
+│   │   └── app.routes.ts
+│   ├── index.html
+│   ├── main.ts
+│   └── styles.scss
+├── v1.2/                          # Next.js 16 / React 19 edition
+│   ├── assets/header.svg          # Animated v1.2 banner
+│   ├── app/                       # App Router: layout, page, globals.css
+│   ├── components/Display.tsx     # Client dashboard
+│   ├── lib/telemetry.ts           # Browser API + ipapi.co collection
+│   ├── next.config.ts
+│   ├── package.json               # version 1.2.0
+│   ├── README.md
+│   ├── run.bat / run.sh
+│   └── tsconfig.json
+├── v1.3/                          # Python 3 edition
+│   ├── assets/header.svg          # Animated v1.3 banner
+│   ├── app.py                     # Stdlib HTTP server + host telemetry
+│   ├── static/                    # index.html, style.css, app.js
+│   ├── README.md
+│   └── run.bat / run.sh
+├── .editorconfig
+├── .gitignore
+├── angular.json
+├── package.json                   # Angular scripts + deploy script
+├── package-lock.json
+├── tsconfig.json / tsconfig.app.json / tsconfig.spec.json
+├── README.md                      # You are here
+└── Planning.md
+```
 
-### Quick start (recommended)
+---
 
-Double-click the launcher for your operating system. It checks for Node.js, installs dependencies on first run, starts the dev server, and opens the app in your browser:
+## 🚀 Getting Started
 
-- **Windows:** `run.bat`
-  ```bat
-  run.bat
-  ```
-- **macOS / Linux:** `run.sh`
-  ```bash
-  ./run.sh
-  ```
-  If the script is not executable, run `chmod +x run.sh` first, or invoke it with `bash run.sh`.
+### ⚡ Quick start (recommended)
 
-The app will be available at `http://localhost:4200/`. Press `Ctrl+C` in the terminal to stop the server.
+Double-click the launcher for your OS — it checks the runtime, installs dependencies on first run, starts the server and opens your browser:
 
-### Manual setup
+| Edition | Windows | macOS / Linux | URL |
+| --- | --- | --- | --- |
+| v1.0 (Angular) | `run.bat` | `./run.sh` | `http://localhost:4200/` |
+| v1.2 (Next.js) | `v1.2\run.bat` | `bash v1.2/run.sh` | `http://localhost:3000/` |
+| v1.3 (Python) | `v1.3\run.bat` | `bash v1.3/run.sh` | `http://127.0.0.1:8000/` |
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/nyan-lin-tun/System-Probe.git
-   cd System-Probe
-   ```
+If a `.sh` file is not executable, run `chmod +x <script>.sh` first or invoke it with `bash`. Press `Ctrl+C` in the terminal to stop the server.
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+### 🛠️ Manual setup (Angular v1.0)
 
-3. **Run the development server:**
-   ```bash
-   npm start
-   ```
-   (Equivalent to `npx ng serve`; add `-- --open` to open the browser automatically.)
+```bash
+git clone https://github.com/AungPyaeSoneUCS/System_Properties.git
+cd System_Properties
+npm install
+npm start          # npx ng serve -- add -- --open to open the browser
+```
 
-4. **Open the application:**
-   Navigate to `http://localhost:4200/` in your browser. The app will automatically reload if you change any of the source files.
+Then open `http://localhost:4200/`. The app reloads automatically on source changes.
 
-### Build & deploy (web version)
+---
+
+## 🌍 Web Version & Deploy
 
 ```bash
 npm run build      # Production build into dist/
-npm run deploy     # Build and publish to GitHub Pages (gh-pages branch)
+npm run deploy     # Build & publish to GitHub Pages (gh-pages branch)
 ```
 
-The deploy script uses `--base-href=/System_Properties/` so the app resolves its assets correctly on GitHub Pages.
+The deploy script uses `--base-href=/System_Properties/` so assets resolve correctly under the repository path on GitHub Pages.
 
-## Privacy & Security
+---
 
-**System-Probe** is designed with privacy in mind:
-- **Local Execution:** All hardware and browser specification data (CPU, Memory, GPU) is queried locally via standard Web APIs (`Navigator`, `Performance`, `WebGL`).
-- **No Data Exfiltration:** This data is displayed *only* in your browser window and is not sent to any backend server.
-- **External Requests:** The only external network request is to the `ipapi.co` API to retrieve your public IP address and approximate network location for display.
-- **Permissions:** Precise geolocation is only read if you grant browser permission; denying it leaves location fields as `N/A`.
+## 🔒 Privacy & Security
 
-## Browser Support
+- **Local Execution:** Hardware and browser specs (CPU, memory, GPU) are queried locally via standard Web APIs and shown only in your browser — no backend server receives them.
+- **Only External Request:** `ipapi.co` is used to look up your public IP and approximate network location.
+- **Explicit Permissions:** Precise geolocation is read only if you grant permission; denying it leaves coordinates as `N/A`.
+- **Python Edition Bound Locally:** The Python server binds to `127.0.0.1` only and is reachable solely from your own machine.
 
-This application relies on modern Web APIs. For the best experience, use the latest version of:
-- Google Chrome / Chromium-based browsers (Edge, Brave)
+---
+
+## 🧭 Browser Support
+
+For the best browser-edition experience, use a recent version of:
+
+- Google Chrome / Chromium (Edge, Brave)
 - Mozilla Firefox
-- Safari (Some hardware, battery and network information features may vary)
+- Safari (some hardware, battery and network-information APIs may vary)
 
-## Contributors
+---
 
-- [Gemini](https://gemini.google.com/) - Main Contributor
+## 🤝 Contributors
+
+- [Gemini](https://gemini.google.com/) — Angular v1.0
+- [Aung Pyae Sone](https://github.com/AungPyaeSoneUCS) — v1.2 Next.js, v1.3 Python, tooling & deployment
