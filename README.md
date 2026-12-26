@@ -6,8 +6,10 @@ A specialized web-based diagnostic dashboard built with **Angular**. The goal is
 
 ## Live Demo
 
-The latest version of the System-Probe is live and accessible at:
-[https://nyan-lin-tun.github.io/System-Probe/](https://nyan-lin-tun.github.io/System-Probe/)
+The latest web version of System-Probe is live and accessible at:
+[https://aungpyaesoneucs.github.io/System_Properties/](https://aungpyaesoneucs.github.io/System_Properties/)
+
+It is published from the `gh-pages` branch via GitHub Pages; run `npm run deploy` to publish updates.
 
 ## Features
 
@@ -70,12 +72,14 @@ The app will be available at `http://localhost:4200/`. Press `Ctrl+C` in the ter
 4. **Open the application:**
    Navigate to `http://localhost:4200/` in your browser. The app will automatically reload if you change any of the source files.
 
-### Build & deploy
+### Build & deploy (web version)
 
 ```bash
 npm run build      # Production build into dist/
-npx ng deploy      # Deploy to GitHub Pages (angular-cli-ghpages)
+npm run deploy     # Build and publish to GitHub Pages (gh-pages branch)
 ```
+
+The deploy script uses `--base-href=/System_Properties/` so the app resolves its assets correctly on GitHub Pages.
 
 ## Privacy & Security
 
@@ -91,10 +95,6 @@ This application relies on modern Web APIs. For the best experience, use the lat
 - Google Chrome / Chromium-based browsers (Edge, Brave)
 - Mozilla Firefox
 - Safari (Some hardware, battery and network information features may vary)
-
-## License
-
-This project is licensed under the [GPL-3.0 License](LICENSE).
 
 ## Contributors
 
