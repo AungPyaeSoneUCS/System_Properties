@@ -11,6 +11,13 @@ The latest web version of System-Probe is live and accessible at:
 
 It is published from the `gh-pages` branch via GitHub Pages; run `npm run deploy` to publish updates.
 
+## Versions
+
+| Version | Directory | Stack | Status |
+| --- | --- | --- | --- |
+| v1.0 (original) | `/` | Angular 21 | Live on GitHub Pages |
+| v1.2 | [`v1.2/`](v1.2/README.md) | Next.js 16 / React 19 | Local dev server (`run.bat` / `run.sh`) |
+
 ## Features
 
 - **Compute & OS:** CPU logical core count, OS platform/architecture, GPU renderer (WebGL), screen resolution.
