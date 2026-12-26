@@ -39,6 +39,7 @@ except ImportError:
 _GPU_CACHE: dict[str, str] | None = None
 _DISPLAY_CACHE: str | None = None
 _LAST_CPU_TIMES: tuple[float, list[float]] | None = None
+_LAST_BATTERY_SAMPLE: dict[str, Any] | None = None
 
 
 def safe(func: Callable[[], Any], fallback: Any = "N/A") -> Any:
@@ -71,7 +72,14 @@ def percent(value: float | int | None, total: float | int | None) -> str:
 def duration(seconds: float | int | None) -> str:
     if seconds is None or seconds < 0:
         return "N/A"
-    return str(datetime.timedelta(seconds=int(seconds)))
+    total = int(seconds)
+    hours, rem = divmod(total, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}h {minutes}m"
+    if minutes:
+        return f"{minutes}m {secs}s"
+    return f"{secs}s"
 
 
 def run_command(cmd: list[str], timeout: int = 5) -> str:
@@ -435,44 +443,158 @@ def get_network_specs() -> dict[str, Any]:
     return net
 
 
-def get_battery_specs() -> dict[str, Any]:
-    unsupported = {"level": "N/A", "charging": "N/A", "status": "N/A", "timeLeft": "N/A", "supported": False}
+def battery_trend(pct: float) -> tuple[str, float | None]:
+    """Estimate charge/discharge rate from successive level samples."""
+    global _LAST_BATTERY_SAMPLE
+    now = time.time()
+    rate: float | None = None
+    if _LAST_BATTERY_SAMPLE:
+        delta_min = (now - _LAST_BATTERY_SAMPLE["time"]) / 60
+        delta_pct = pct - _LAST_BATTERY_SAMPLE["level"]
+        if delta_min >= 0.05 and abs(delta_pct) >= 0.05:
+            rate = delta_pct / delta_min
+        else:
+            rate = _LAST_BATTERY_SAMPLE["rate"]
+    _LAST_BATTERY_SAMPLE = {"level": pct, "time": now, "rate": rate}
+    rate_str = f"{rate:+.2f} %/min" if rate is not None else "Collecting trend (30s sampling)"
+    return rate_str, rate
 
+
+def build_battery_report(
+    pct: float,
+    charging: bool,
+    os_charge_seconds: float | None,
+    os_discharge_seconds: float | None,
+    status: str,
+    source: str,
+    voltage: str = "N/A",
+    energy_full: str = "N/A",
+    energy_now: str = "N/A",
+    power_draw: str = "N/A",
+) -> dict[str, Any]:
+    rate_str, rate = battery_trend(pct)
+    est_seconds = (
+        ((100 - pct) / rate if rate > 0 else pct / abs(rate)) * 60
+        if rate is not None and abs(rate) >= 0.02
+        else None
+    )
+    os_seconds = os_charge_seconds if charging else os_discharge_seconds
+    os_time = duration(os_seconds) if os_seconds is not None and os_seconds >= 0 else "Not exposed"
+    est_time = f"~{duration(est_seconds)} (est.)" if est_seconds is not None else "N/A"
+    use_trend = os_time == "Not exposed" and est_seconds is not None
+    primary_time = est_time if use_trend else (os_time if os_seconds is not None else "N/A")
+    estimate_source = (
+        "Estimated from level trend"
+        if use_trend
+        else ("OS API + level trend" if est_seconds is not None else source)
+    )
+    power_state = "Full / Plugged In" if charging and pct >= 99.5 else ("Charging" if charging else "On Battery")
+
+    return {
+        "level": f"{round(pct)}%",
+        "rawLevel": f"{pct:.1f}%",
+        "powerState": power_state,
+        "charging": "Yes" if charging else "No",
+        "status": status,
+        "timeToFull": primary_time if charging else "N/A",
+        "timeRemaining": primary_time if not charging else "N/A",
+        "osTimeToFull": duration(os_charge_seconds) if os_charge_seconds is not None else "Not exposed",
+        "osTimeRemaining": duration(os_discharge_seconds) if os_discharge_seconds is not None else "Not exposed",
+        "chargeRate": rate_str,
+        "estimateSource": estimate_source,
+        "voltage": voltage,
+        "energyFull": energy_full,
+        "energyNow": energy_now,
+        "powerDraw": power_draw,
+        "apiSource": source,
+        "supported": True,
+    }
+
+
+def unsupported_battery() -> dict[str, Any]:
+    return {
+        "level": "N/A",
+        "rawLevel": "N/A",
+        "powerState": "Unavailable",
+        "charging": "N/A",
+        "status": "N/A",
+        "timeToFull": "N/A",
+        "timeRemaining": "N/A",
+        "osTimeToFull": "N/A",
+        "osTimeRemaining": "N/A",
+        "chargeRate": "N/A",
+        "estimateSource": "Battery API unavailable",
+        "voltage": "N/A",
+        "energyFull": "N/A",
+        "energyNow": "N/A",
+        "powerDraw": "N/A",
+        "apiSource": "N/A",
+        "supported": False,
+    }
+
+
+def get_battery_specs() -> dict[str, Any]:
     if psutil is not None:
         battery = safe(psutil.sensors_battery, None)
         if battery is not None:
-            return {
-                "level": f"{round(battery.percent)}%",
-                "charging": "Yes" if battery.power_plugged else "No",
-                "status": "Plugged In" if battery.power_plugged else "On Battery",
-                "timeLeft": duration(battery.secsleft) if battery.secsleft not in (None, psutil.POWER_TIME_UNLIMITED, psutil.POWER_TIME_UNKNOWN) else "N/A",
-                "supported": True,
-            }
-        return unsupported
+            secs = battery.secsleft
+            valid_secs = secs if isinstance(secs, (int, float)) and secs >= 0 and secs != psutil.POWER_TIME_UNLIMITED and secs != psutil.POWER_TIME_UNKNOWN else None
+            charging = bool(battery.power_plugged)
+            return build_battery_report(
+                pct=float(battery.percent),
+                charging=charging,
+                os_charge_seconds=valid_secs if charging else None,
+                os_discharge_seconds=valid_secs if not charging else None,
+                status="Plugged In" if charging else "On Battery",
+                source="psutil.sensors_battery",
+            )
+        return unsupported_battery()
 
     system = platform.system()
     if system == "Linux":
         base = Path("/sys/class/power_supply/BAT0")
         if base.is_dir():
             try:
-                level = (base / "capacity").read_text(encoding="utf-8").strip()
-                state = (base / "status").read_text(encoding="utf-8").strip()
-                return {
-                    "level": f"{level}%",
-                    "charging": "Yes" if state.lower() == "charging" else "No",
-                    "status": state,
-                    "timeLeft": "N/A",
-                    "supported": True,
-                }
-            except OSError:
-                return unsupported
+                level = float((base / "capacity").read_text(encoding="utf-8").strip())
+                state = (base / "status").read_text(encoding="utf-8").strip().lower()
+                charging = state == "charging"
+
+                def sys_int(filename: str) -> float | None:
+                    path = base / filename
+                    return float(path.read_text(encoding="utf-8").strip()) if path.is_file() else None
+
+                energy_full = sys_int("energy_full") or sys_int("energy_full_uWh")
+                energy_now = sys_int("energy_now") or sys_int("energy_now_uWh")
+                power = sys_int("power_now") or sys_int("power_now_uW")
+                voltage = sys_int("voltage_now")
+                charge_sec = discharge_sec = None
+                if power and power > 0 and energy_full:
+                    if energy_now is not None:
+                        if charging:
+                            charge_sec = max(0.0, (energy_full - energy_now) / power * 3600)
+                        else:
+                            discharge_sec = energy_now / power * 3600
+                return build_battery_report(
+                    pct=level,
+                    charging=charging,
+                    os_charge_seconds=charge_sec,
+                    os_discharge_seconds=discharge_sec,
+                    status=state.title(),
+                    source="/sys/class/power_supply",
+                    voltage=f"{voltage / 1_000_000:.2f} V" if voltage else "N/A",
+                    energy_full=format_bytes(energy_full / 1_000_000) if energy_full else "N/A",
+                    energy_now=format_bytes(energy_now / 1_000_000) if energy_now else "N/A",
+                    power_draw=f"{power / 1_000_000:.2f} W" if power else "N/A",
+                )
+            except (OSError, ValueError):
+                return unsupported_battery()
     elif system == "Windows":
         raw = run_command(
             [
                 "powershell",
                 "-NoProfile",
                 "-Command",
-                "Get-CimInstance Win32_Battery | Select-Object EstimatedChargeRemaining,BatteryStatus | ConvertTo-Json -Compress",
+                "Get-CimInstance Win32_Battery | Select-Object EstimatedChargeRemaining,EstimatedTimeRemaining,EstimatedRunTime,BatteryStatus,Voltage | ConvertTo-Json -Compress",
             ]
         )
         try:
@@ -481,18 +603,26 @@ def get_battery_specs() -> dict[str, Any]:
                 data = [data]
             if data:
                 item = data[0]
-                level = item.get("EstimatedChargeRemaining")
-                charging = item.get("BatteryStatus") != 1
-                return {
-                    "level": f"{level}%" if level is not None else "Unknown",
-                    "charging": "Yes" if charging else "No",
-                    "status": "Charging" if charging else "Discharging",
-                    "timeLeft": "N/A",
-                    "supported": True,
-                }
-        except (json.JSONDecodeError, TypeError):
+                level = float(item.get("EstimatedChargeRemaining") or 0)
+                status_code = item.get("BatteryStatus")
+                charging = status_code != 1
+                minutes = item.get("EstimatedTimeRemaining")
+                runtime = item.get("EstimatedRunTime")
+                valid_minutes = minutes if isinstance(minutes, (int, float)) and 0 < minutes < 100000 else None
+                valid_runtime = runtime if isinstance(runtime, (int, float)) and 0 < runtime < 100000 else None
+                voltage = item.get("Voltage")
+                return build_battery_report(
+                    pct=level,
+                    charging=charging,
+                    os_charge_seconds=None,
+                    os_discharge_seconds=(valid_minutes or valid_runtime) * 60 if not charging else None,
+                    status="Charging" if charging else "Discharging",
+                    source="Win32_Battery (CIM)",
+                    voltage=f"{voltage / 1000:.2f} V" if isinstance(voltage, (int, float)) and voltage else "N/A",
+                )
+        except (json.JSONDecodeError, TypeError, ValueError):
             pass
-    return unsupported
+    return unsupported_battery()
 
 
 def get_status_specs(network: dict[str, Any], storage: dict[str, Any], memory: dict[str, Any]) -> dict[str, Any]:
@@ -583,6 +713,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send_file("app.js", "application/javascript; charset=utf-8")
         elif route == "/api/specs":
             payload = json.dumps(get_system_specs()).encode("utf-8")
+            self._send(200, payload, "application/json; charset=utf-8")
+        elif route == "/api/battery":
+            payload = json.dumps(get_battery_specs()).encode("utf-8")
             self._send(200, payload, "application/json; charset=utf-8")
         else:
             self._send(404, b"Not Found", "text/plain; charset=utf-8")

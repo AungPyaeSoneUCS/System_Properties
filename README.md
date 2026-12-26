@@ -65,7 +65,7 @@ Every edition collects a full PC profile plus live health/status indicators:
 - **🧠 Memory & Storage:** System RAM total/used/available/free/load %, swap usage, JS heap used/total/limit/load %, origin storage quota/usage/load %, persistence flag, disk partitions with filesystem/capacity/usage, disk read/write totals & I/O ops.
 - **📡 Network Identity:** Public & local IP, ISP/ASN, city/region/country/postal, IP timezone & coordinates, network interfaces (MAC, IPv4/IPv6, link speed, duplex, MTU, up/down), bytes/packets/errors/drops, downlink, RTT, effective type, Save-Data, online status.
 - **📍 Geolocation:** Precise coordinates and accuracy (browser permission) or approximate IP geolocation + permission state.
-- **🔋 Power Cell:** Battery level, charging/plugged state, time to full/remaining where supported.
+- **🔋 Power Cell:** Battery level (rounded + raw), power state, charging flag, human-readable time to full/remaining, OS-reported charge/discharge time, live level-trend rate (%/min) and estimated time when the OS/browser masks it, voltage/energy/power draw (Python), wake-lock API support.
 - **📊 System Status:** Uptime, boot time, local/UTC time, CPU/RAM/disk load percentages, process & thread counts, temperature/fan sensors (where exposed), frame rate, navigation timing (DNS/TCP/TLS/TTFB/load), secure context, cookies, DNT, color scheme.
 - **🔄 Re-scan:** Refresh telemetry directly from the UI.
 

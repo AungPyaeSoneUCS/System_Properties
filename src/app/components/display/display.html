@@ -75,12 +75,21 @@
     </section>
 
     <!-- Battery Module -->
-    <section class="module" *ngIf="s.battery.supported">
+    <section class="module">
       <h2>// POWER_CELL</h2>
       <div class="data-row"><label>LEVEL:</label><span class="value" [class.highlight]="s.battery.charging === 'Yes'">{{ s.battery.level }}</span></div>
+      <div class="data-row"><label>RAW LEVEL:</label><span class="value">{{ s.battery.rawLevel }}</span></div>
+      <div class="data-row"><label>POWER STATE:</label><span class="value highlight">{{ s.battery.powerState }}</span></div>
       <div class="data-row"><label>CHARGING:</label><span class="value">{{ s.battery.charging | uppercase }}</span></div>
-      <div class="data-row" *ngIf="s.battery.charging === 'Yes'"><label>TIME TO FULL:</label><span class="value">{{ s.battery.chargingTime }}</span></div>
-      <div class="data-row" *ngIf="s.battery.charging === 'No'"><label>REMAINING:</label><span class="value">{{ s.battery.dischargingTime }}</span></div>
+      <div class="data-row" *ngIf="s.battery.charging === 'Yes'"><label>TIME TO FULL:</label><span class="value">{{ s.battery.timeToFull }}</span></div>
+      <div class="data-row" *ngIf="s.battery.charging === 'No'"><label>TIME REMAINING:</label><span class="value">{{ s.battery.timeRemaining }}</span></div>
+      <div class="data-row"><label>OS CHARGE TIME:</label><span class="value">{{ s.battery.chargingTime }}</span></div>
+      <div class="data-row"><label>OS DISCHARGE TIME:</label><span class="value">{{ s.battery.dischargingTime }}</span></div>
+      <div class="data-row"><label>LEVEL TREND:</label><span class="value">{{ s.battery.chargeRate }}</span></div>
+      <div class="data-row"><label>ESTIMATE SOURCE:</label><span class="value">{{ s.battery.estimateSource }}</span></div>
+      <div class="data-row"><label>BATTERY API:</label><span class="value">{{ s.battery.apiSupported }}</span></div>
+      <div class="data-row"><label>WAKE LOCK API:</label><span class="value">{{ s.battery.wakeLock }}</span></div>
+      <div class="disclaimer">* Browsers often mask charge/discharge time for privacy; level trend estimates appear after ~30s of sampling (or press RE-SCAN).</div>
     </section>
 
     <!-- Runtime / Status Module -->

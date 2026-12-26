@@ -43,7 +43,7 @@ Unlike the browser-sandboxed Angular (v1.0) and Next.js (v1.2) editions, the Pyt
 - **🧠 Memory & Storage:** RAM total/used/available/free/load %, swap total/used/load %, home disk total/used/free/load %, disk partitions (device, mount, fs type, capacity, usage), disk read/write totals & operation counts.
 - **📡 Network:** Public & local IP, ISP/ASN, city/region/country/postal, network interfaces (MAC, IPv4/IPv6, link status/speed/duplex/MTU), traffic bytes/packets/errors/drops, active connection count.
 - **📍 Geo Tracker:** Approximate coordinates and timezone derived from the public IP lookup.
-- **🔋 Power Cell:** Battery level, charging/plugged state and time left where available.
+- **🔋 Power Cell:** Battery level (rounded + raw), power state, charging status, human-readable OS time to full/remaining, level-trend charge rate (%/min) and estimated time when the OS does not expose it, voltage/energy/power draw when available.
 - **📊 System Status:** Online state, local/UTC time, timezone, boot time & uptime, CPU/RAM/disk load percentages, process & thread counts, collector mode, temperature & fan sensors (when exposed by the OS).
 - **🔄 Re-scan:** Refresh all telemetry on demand from the UI.
 
@@ -92,7 +92,8 @@ python app.py
 | Endpoint | Description |
 | --- | --- |
 | `GET /` | Terminal dashboard UI |
-| `GET /api/specs` | Fresh telemetry as JSON (`compute`, `memory`, `network`, `location`, `battery`, `version`) |
+| `GET /api/specs` | Fresh telemetry as JSON (`compute`, `memory`, `storage`, `network`, `location`, `battery`, `status`, `version`) |
+| `GET /api/battery` | Lightweight battery status + trend estimate (polled every 30s by the UI) |
 
 ---
 

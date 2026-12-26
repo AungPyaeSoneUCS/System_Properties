@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { getSystemSpecs, type SystemSpecs } from '@/lib/telemetry';
+import { getBatterySpecs, getSystemSpecs, type SystemSpecs } from '@/lib/telemetry';
 
 function Row({
   label,
@@ -37,6 +37,12 @@ export default function Display() {
 
   useEffect(() => {
     void refreshData();
+    const timer = setInterval(() => {
+      void getBatterySpecs()
+        .then((battery) => setSpecs((current) => (current ? { ...current, battery } : current)))
+        .catch(() => undefined);
+    }, 30000);
+    return () => clearInterval(timer);
   }, [refreshData]);
 
   return (
@@ -117,22 +123,27 @@ export default function Display() {
             <Row label="ACCURACY" value={specs.location.accuracy} />
           </section>
 
-          {specs.battery.supported && (
-            <section className="module">
-              <h2>// POWER_CELL</h2>
-              <Row
-                label="LEVEL"
-                value={specs.battery.level}
-                highlight={specs.battery.charging === 'Yes'}
-              />
-              <Row label="CHARGING" value={specs.battery.charging.toUpperCase()} />
-              {specs.battery.charging === 'Yes' ? (
-                <Row label="TIME TO FULL" value={specs.battery.chargingTime} />
-              ) : (
-                <Row label="REMAINING" value={specs.battery.dischargingTime} />
-              )}
-            </section>
-          )}
+          <section className="module">
+            <h2>// POWER_CELL</h2>
+            <Row label="LEVEL" value={specs.battery.level} highlight={specs.battery.charging === 'Yes'} />
+            <Row label="RAW LEVEL" value={specs.battery.rawLevel} />
+            <Row label="POWER STATE" value={specs.battery.powerState} highlight />
+            <Row label="CHARGING" value={specs.battery.charging.toUpperCase()} />
+            {specs.battery.charging === 'Yes' ? (
+              <Row label="TIME TO FULL" value={specs.battery.timeToFull} />
+            ) : (
+              <Row label="TIME REMAINING" value={specs.battery.timeRemaining} />
+            )}
+            <Row label="OS CHARGE TIME" value={specs.battery.chargingTime} />
+            <Row label="OS DISCHARGE TIME" value={specs.battery.dischargingTime} />
+            <Row label="LEVEL TREND" value={specs.battery.chargeRate} />
+            <Row label="ESTIMATE SOURCE" value={specs.battery.estimateSource} />
+            <Row label="BATTERY API" value={specs.battery.apiSupported} />
+            <Row label="WAKE LOCK API" value={specs.battery.wakeLock} />
+            <div className="disclaimer">
+              * Browsers often mask charge/discharge time for privacy; level trend estimates appear after ~30s of sampling (or press RE-SCAN).
+            </div>
+          </section>
 
           <section className="module">
             <h2>// SYSTEM_STATUS</h2>

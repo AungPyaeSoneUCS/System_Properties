@@ -60,9 +60,17 @@ export interface LocationSpecs {
 
 export interface BatterySpecs {
   level: string;
+  rawLevel: string;
+  powerState: string;
   charging: string;
   chargingTime: string;
   dischargingTime: string;
+  timeToFull: string;
+  timeRemaining: string;
+  chargeRate: string;
+  estimateSource: string;
+  wakeLock: string;
+  apiSupported: string;
   supported: boolean;
 }
 
@@ -143,6 +151,8 @@ interface ExtendedStorageManager {
   persisted?: () => Promise<boolean>;
 }
 
+let lastBatterySample: { level: number; time: number; rate: number | null } | null = null;
+
 function extendedNavigator(): ExtendedNavigator {
   return navigator as ExtendedNavigator;
 }
@@ -219,24 +229,94 @@ function getComputeSpecs(): ComputeSpecs {
   };
 }
 
-async function getBatterySpecs(): Promise<BatterySpecs> {
+export async function getBatterySpecs(): Promise<BatterySpecs> {
   const nav = extendedNavigator();
-  if (!nav.getBattery) {
-    return { level: 'N/A', charging: 'N/A', chargingTime: 'N/A', dischargingTime: 'N/A', supported: false };
-  }
+  const wakeLock = 'wakeLock' in navigator ? 'Supported' : 'Not supported';
+  const unsupported = (state: string): BatterySpecs => ({
+    level: 'N/A',
+    rawLevel: 'N/A',
+    powerState: state,
+    charging: 'N/A',
+    chargingTime: 'N/A',
+    dischargingTime: 'N/A',
+    timeToFull: 'N/A',
+    timeRemaining: 'N/A',
+    chargeRate: 'N/A',
+    estimateSource: 'Battery API unavailable',
+    wakeLock,
+    apiSupported: 'No',
+    supported: false,
+  });
+
+  if (!nav.getBattery) return unsupported('Unavailable');
 
   try {
     const battery = await nav.getBattery();
+    const pct = battery.level * 100;
+    const now = Date.now();
+    let rate: number | null = null;
+
+    if (lastBatterySample) {
+      const deltaMin = (now - lastBatterySample.time) / 60000;
+      const deltaPct = pct - lastBatterySample.level * 100;
+      if (deltaMin >= 0.05 && Math.abs(deltaPct) >= 0.05) rate = deltaPct / deltaMin;
+      else rate = lastBatterySample.rate;
+    }
+    lastBatterySample = { level: battery.level, time: now, rate };
+
+    const estimateSeconds =
+      rate !== null && Math.abs(rate) >= 0.02
+        ? (rate > 0 ? (100 - pct) / rate : pct / Math.abs(rate)) * 60
+        : null;
+    const estimateStr = estimateSeconds !== null ? formatDuration(estimateSeconds) : 'N/A';
+    const osCharge = formatDuration(battery.chargingTime);
+    const osDischarge = formatDuration(battery.dischargingTime);
+    const useTrend = (value: string, seconds: number) =>
+      value === 'Not exposed' && estimateSeconds !== null && seconds > 0;
+
+    const timeToFull = battery.charging
+      ? useTrend(osCharge, battery.chargingTime) ? `~${estimateStr} (est.)` : osCharge
+      : 'N/A';
+    const timeRemaining = !battery.charging
+      ? useTrend(osDischarge, battery.dischargingTime) ? `~${estimateStr} (est.)` : osDischarge
+      : 'N/A';
+    const estimateSource =
+      useTrend(osCharge, battery.chargingTime) || useTrend(osDischarge, battery.dischargingTime)
+        ? 'Estimated from level trend'
+        : estimateSeconds !== null
+          ? 'OS API + level trend'
+          : 'OS Battery Status API';
+
     return {
-      level: `${Math.round(battery.level * 100)}%`,
+      level: `${Math.round(pct)}%`,
+      rawLevel: `${pct.toFixed(1)}%`,
+      powerState: battery.charging ? (pct >= 99.5 ? 'Full / Plugged In' : 'Charging') : 'On Battery',
       charging: battery.charging ? 'Yes' : 'No',
-      chargingTime: battery.chargingTime === Infinity ? 'Unknown' : `${battery.chargingTime}s`,
-      dischargingTime: battery.dischargingTime === Infinity ? 'Unknown' : `${battery.dischargingTime}s`,
+      chargingTime: battery.chargingTime === Infinity ? 'Not exposed' : osCharge,
+      dischargingTime: battery.dischargingTime === Infinity ? 'Not exposed' : osDischarge,
+      timeToFull,
+      timeRemaining,
+      chargeRate: rate !== null ? `${rate > 0 ? '+' : ''}${rate.toFixed(2)} %/min` : 'Collecting trend...',
+      estimateSource,
+      wakeLock,
+      apiSupported: 'Yes',
       supported: true,
     };
   } catch {
-    return { level: 'Error', charging: 'Error', chargingTime: 'Error', dischargingTime: 'Error', supported: false };
+    return unsupported('Error reading battery');
   }
+}
+
+function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return 'Not exposed';
+  const total = Math.round(seconds);
+  if (total === 0) return 'Full';
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${s}s`;
+  return `${s}s`;
 }
 
 async function getMemorySpecs(): Promise<MemorySpecs> {

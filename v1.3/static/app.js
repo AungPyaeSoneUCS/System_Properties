@@ -114,9 +114,22 @@ function render(specs) {
     modules.push(
       module('// POWER_CELL', [
         row('LEVEL', b.level, b.charging === 'Yes'),
+        row('RAW LEVEL', b.rawLevel),
+        row('POWER STATE', b.powerState, true),
         row('CHARGING', b.charging.toUpperCase()),
         row('STATUS', b.status),
-        row('TIME LEFT', b.timeLeft),
+        row('TIME TO FULL', b.timeToFull),
+        row('TIME REMAINING', b.timeRemaining),
+        row('OS CHARGE TIME', b.osTimeToFull),
+        row('OS DISCHARGE TIME', b.osTimeRemaining),
+        row('LEVEL TREND', b.chargeRate),
+        row('ESTIMATE SOURCE', b.estimateSource),
+        row('VOLTAGE', b.voltage),
+        row('ENERGY FULL', b.energyFull),
+        row('ENERGY NOW', b.energyNow),
+        row('POWER DRAW', b.powerDraw),
+        row('DATA SOURCE', b.apiSource),
+        '<div class="disclaimer">* If the OS does not expose charge/discharge time, an estimate is calculated from level changes every 30s.</div>',
       ])
     );
   }
@@ -143,6 +156,23 @@ function render(specs) {
   gridEl.innerHTML = modules.join('');
 }
 
+let currentSpecs = null;
+
+async function refreshBattery() {
+  if (!currentSpecs) return;
+  try {
+    const response = await fetch('/api/battery', { cache: 'no-store' });
+    if (!response.ok) return;
+    currentSpecs.battery = await response.json();
+    render(currentSpecs);
+  } catch (err) {
+    console.error('Failed to sample battery', err);
+  }
+}
+
+rescanBtn.addEventListener('click', refreshData);
+setInterval(() => void refreshBattery(), 30000);
+
 async function refreshData() {
   statusEl.textContent = 'INITIALIZING...';
   statusEl.classList.add('blink');
@@ -152,7 +182,8 @@ async function refreshData() {
   try {
     const response = await fetch('/api/specs', { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    render(await response.json());
+    currentSpecs = await response.json();
+    render(currentSpecs);
     statusEl.textContent = 'ONLINE';
     statusEl.classList.remove('blink');
   } catch (err) {
@@ -165,5 +196,4 @@ async function refreshData() {
   }
 }
 
-rescanBtn.addEventListener('click', refreshData);
 refreshData();

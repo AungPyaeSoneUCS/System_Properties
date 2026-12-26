@@ -42,7 +42,7 @@ A Next.js 16 / React 19 re-implementation of the System-Probe dashboard with the
 - **🧠 Memory & Storage:** Approximate device RAM, JS heap used/total/limit/load %, origin storage quota/usage/load %, storage persistence.
 - **📡 Network:** Online status, public IP, ISP/ASN, city/region/country/postal, IP timezone & coordinates, downlink, RTT, effective type, connection type, Save-Data.
 - **📍 Geolocation:** Coordinates, accuracy and permission state (browser permission required).
-- **🔋 Power Cell:** Battery level, charging status, time to full/remaining where supported.
+- **🔋 Power Cell:** Battery level (rounded + raw), power state, charging flag, human-readable time to full/remaining, OS charge/discharge time, live level-trend rate (%/min) with estimated time when the browser masks it, battery & wake-lock API support.
 - **📊 System Status:** Frame rate (FPS), page uptime, DOM/load timing, DNS/TCP/TLS/TTFB, viewport, secure context, cross-origin isolation, cookies, DNT, color scheme, reduced motion, mobile.
 - **🔄 Re-scan:** Refresh all telemetry on demand.
 
