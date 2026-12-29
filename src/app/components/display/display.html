@@ -32,16 +32,23 @@
     <!-- Memory Module -->
     <section class="module">
       <h2>// MEMORY_BANK</h2>
-      <div class="data-row"><label>RAM (Est)*:</label><span class="value highlight">{{ s.memory.deviceMemory }}</span></div>
-      <div class="disclaimer">* Browser sandboxing limits RAM reporting (~8GB max).</div>
-      <div class="data-row"><label>HEAP USED:</label><span class="value">{{ s.memory.usedJSHeapSize }}</span></div>
-      <div class="data-row"><label>HEAP TOTAL:</label><span class="value">{{ s.memory.totalJSHeapSize }}</span></div>
-      <div class="data-row"><label>HEAP LIMIT:</label><span class="value">{{ s.memory.jsHeapSizeLimit }}</span></div>
+      <div class="data-row"><label>RAM (Est)*:</label><span class="value highlight">{{ s.memory.ramReported }}</span></div>
+      <div class="data-row"><label>RAM TYPE:</label><span class="value">{{ s.memory.ramType }}</span></div>
+      <div class="disclaimer">* Browser sandboxing limits RAM amount (~8GB max) and hides DDR4/DDR5 type. Use Python v1.3 for real RAM modules.</div>
+      <div class="data-row"><label>JS HEAP USED:</label><span class="value">{{ s.memory.jsHeapUsed }}</span></div>
+      <div class="data-row"><label>JS HEAP TOTAL:</label><span class="value">{{ s.memory.jsHeapTotal }}</span></div>
+      <div class="data-row"><label>JS HEAP FREE:</label><span class="value">{{ s.memory.jsHeapAvailable }}</span></div>
+      <div class="data-row"><label>JS HEAP LIMIT:</label><span class="value">{{ s.memory.jsHeapSizeLimit }}</span></div>
       <div class="data-row"><label>HEAP LOAD:</label><span class="value" [class.highlight]="s.memory.heapUsagePct !== 'N/A'">{{ s.memory.heapUsagePct }}</span></div>
-      <div class="data-row"><label>STORAGE QUOTA:</label><span class="value">{{ s.memory.storageQuota }}</span></div>
-      <div class="data-row"><label>STORAGE USED:</label><span class="value">{{ s.memory.storageUsage }}</span></div>
+      <div class="data-row"><label>ORIGIN QUOTA:</label><span class="value highlight">{{ s.memory.storageQuotaGB }}</span></div>
+      <div class="data-row"><label>ORIGIN USED:</label><span class="value">{{ s.memory.storageUsageGB }}</span></div>
+      <div class="data-row"><label>ORIGIN FREE:</label><span class="value highlight">{{ s.memory.storageFreeGB }}</span></div>
       <div class="data-row"><label>STORAGE LOAD:</label><span class="value">{{ s.memory.storageUsagePct }}</span></div>
+      <div class="data-row"><label>QUOTA (BYTES):</label><span class="value">{{ s.memory.storageQuota }}</span></div>
+      <div class="data-row"><label>USED (BYTES):</label><span class="value">{{ s.memory.storageUsage }}</span></div>
+      <div class="data-row"><label>FREE (BYTES):</label><span class="value">{{ s.memory.storageFree }}</span></div>
       <div class="data-row"><label>PERSISTED:</label><span class="value">{{ s.memory.storagePersisted }}</span></div>
+      <div class="data-row"><label>CROSS-ORIGIN ISO:</label><span class="value">{{ s.memory.storageCrossOriginIsolated }}</span></div>
     </section>
 
     <!-- Network Module -->

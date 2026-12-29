@@ -70,15 +70,22 @@ export interface ComputeSpecs {
 }
 
 export interface MemorySpecs {
-  deviceMemory: string;
+  ramReported: string;
+  ramType: string;
   jsHeapSizeLimit: string;
-  totalJSHeapSize: string;
-  usedJSHeapSize: string;
+  jsHeapTotal: string;
+  jsHeapUsed: string;
+  jsHeapAvailable: string;
   heapUsagePct: string;
   storageQuota: string;
   storageUsage: string;
+  storageFree: string;
   storageUsagePct: string;
+  storageQuotaGB: string;
+  storageUsageGB: string;
+  storageFreeGB: string;
   storagePersisted: string;
+  storageCrossOriginIsolated: string;
 }
 
 export interface NetworkSpecs {
@@ -349,16 +356,27 @@ export class Telemetry {
 
     let quota = 'N/A';
     let usage = 'N/A';
+    let free = 'N/A';
     let usagePct = 'N/A';
+    let quotaGB = 'N/A';
+    let usageGB = 'N/A';
+    let freeGB = 'N/A';
     let persisted = 'N/A';
     const storage = navigator.storage as (StorageManager & { persisted?: () => Promise<boolean> }) | undefined;
 
     if (storage?.estimate) {
       try {
         const estimate = await storage.estimate();
-        quota = this.formatBytes(estimate.quota ?? 0);
-        usage = this.formatBytes(estimate.usage ?? 0);
-        usagePct = estimate.quota ? this.percent(estimate.usage ?? 0, estimate.quota) : 'N/A';
+        const q = estimate.quota ?? 0;
+        const u = estimate.usage ?? 0;
+        const f = Math.max(0, q - u);
+        quota = this.formatBytes(q);
+        usage = this.formatBytes(u);
+        free = this.formatBytes(f);
+        quotaGB = this.formatGB(q);
+        usageGB = this.formatGB(u);
+        freeGB = this.formatGB(f);
+        usagePct = q ? this.percent(u, q) : 'N/A';
       } catch {
         console.error('Storage estimate failed');
       }
@@ -371,16 +389,28 @@ export class Telemetry {
       }
     }
 
+    const heapLimit = memory?.jsHeapSizeLimit ?? 0;
+    const heapUsed = memory?.usedJSHeapSize ?? 0;
+    const heapTotal = memory?.totalJSHeapSize ?? 0;
+    const heapAvail = Math.max(0, heapLimit - heapUsed);
+
     return {
-      deviceMemory: nav.deviceMemory ? `~${nav.deviceMemory} GB` : 'Unknown',
-      jsHeapSizeLimit: memory ? this.formatBytes(memory.jsHeapSizeLimit) : 'N/A',
-      totalJSHeapSize: memory ? this.formatBytes(memory.totalJSHeapSize) : 'N/A',
-      usedJSHeapSize: memory ? this.formatBytes(memory.usedJSHeapSize) : 'N/A',
-      heapUsagePct: memory ? this.percent(memory.usedJSHeapSize, memory.jsHeapSizeLimit) : 'N/A',
+      ramReported: nav.deviceMemory ? `~${nav.deviceMemory} GB (browser-reported)` : 'Unknown',
+      ramType: 'Not exposed by browser (use Python v1.3 for DDR4/DDR5)',
+      jsHeapSizeLimit: memory ? this.formatBytes(heapLimit) : 'N/A',
+      jsHeapTotal: memory ? this.formatBytes(heapTotal) : 'N/A',
+      jsHeapUsed: memory ? this.formatBytes(heapUsed) : 'N/A',
+      jsHeapAvailable: memory ? this.formatBytes(heapAvail) : 'N/A',
+      heapUsagePct: memory ? this.percent(heapUsed, heapLimit) : 'N/A',
       storageQuota: quota,
       storageUsage: usage,
+      storageFree: free,
       storageUsagePct: usagePct,
+      storageQuotaGB: quotaGB,
+      storageUsageGB: usageGB,
+      storageFreeGB: freeGB,
       storagePersisted: persisted,
+      storageCrossOriginIsolated: window.crossOriginIsolated ? 'Yes' : 'No',
     };
   }
 
@@ -551,5 +581,9 @@ export class Telemetry {
     const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
     const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  }
+
+  private formatGB(bytes: number): string {
+    return `${(bytes / (1024 ** 3)).toFixed(2)} GB`;
   }
 }

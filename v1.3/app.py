@@ -63,6 +63,25 @@ def format_bytes(num: float | int | None) -> str:
     return f"{value:.2f} {units[index]}"
 
 
+def format_gb(num: float | int | None) -> str:
+    if num is None:
+        return "N/A"
+    return f"{float(num) / (1024 ** 3):.2f} GB"
+
+
+MEMORY_TYPE_CIM = {
+    20: "DDR", 21: "DDR2", 22: "DDR2 FB-DIMM", 24: "DDR3", 25: "FBD2",
+    26: "DDR4", 27: "LPDDR", 28: "LPDDR2", 29: "LPDDR3", 30: "LPDDR4",
+    31: "Logical", 32: "HBM", 33: "HBM2", 34: "DDR5", 35: "LPDDR5", 36: "HBM3",
+}
+MEMORY_TYPE_SMBIOS = {
+    20: "DDR", 21: "DDR2", 22: "DDR2 FB-DIMM", 23: "DDR3", 24: "DDR4",
+    25: "FBD2", 26: "DDR5", 27: "LPDDR", 28: "LPDDR2", 29: "LPDDR3",
+    30: "LPDDR4", 31: "LPDDR5", 32: "Logical", 33: "HBM", 34: "HBM2", 35: "HBM3",
+}
+FORM_FACTOR_CIM = {8: "DIMM", 11: "RIMM", 12: "SODIMM", 14: "FB-DIMM", 24: "FB-DIMM"}
+
+
 def percent(value: float | int | None, total: float | int | None) -> str:
     if value is None or not total:
         return "N/A"
@@ -241,6 +260,155 @@ def struct_bits() -> int:
     return 64 if sys.maxsize > 2**32 else 32
 
 
+def normalize_ram_type(raw: str) -> str:
+    text = (raw or "").upper().replace(" ", "")
+    for candidate in ("LPDDR5", "LPDDR4X", "LPDDR4", "LPDDR3", "LPDDR2", "LPDDR", "DDR5", "DDR4", "DDR3L", "DDR3", "DDR2", "DDR", "HBM3", "HBM2", "HBM"):
+        if candidate in text:
+            return candidate
+    return "Unknown"
+
+
+def infer_ram_type(mem_type: Any, smbios: Any, part_number: str, speed: Any) -> str:
+    """Resolve DDR generation from CIM/SMBIOS, part number, then speed."""
+    candidate = MEMORY_TYPE_SMBIOS.get(smbios) or MEMORY_TYPE_CIM.get(mem_type)
+    # Some OEMs report SMBIOS 34 (HBM2) for DDR5 modules; fall back to naming/speed.
+    reliable = candidate and not (candidate.startswith("HBM") and isinstance(speed, (int, float)) and speed >= 3200)
+    if reliable and candidate != "Unknown":
+        return candidate
+    from_part = normalize_ram_type(part_number or "")
+    if from_part != "Unknown":
+        return from_part
+    if isinstance(speed, (int, float)) and speed > 0:
+        if speed >= 4000:
+            return "DDR5"
+        if speed >= 1600:
+            return "DDR4"
+        if speed >= 800:
+            return "DDR3"
+    return candidate or "Unknown"
+
+
+def get_ram_hardware() -> dict[str, Any]:
+    result = {
+        "ramType": "Not exposed",
+        "ramSpeed": "N/A",
+        "ramFormFactor": "N/A",
+        "ramSlots": "N/A",
+        "moduleNames": "N/A",
+        "modules": [],
+        "source": "N/A",
+    }
+    system = platform.system()
+    modules: list[dict[str, str]] = []
+
+    if system == "Windows":
+        raw = run_command(
+            [
+                "powershell", "-NoProfile", "-Command",
+                "Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer,PartNumber,Capacity,Speed,ConfiguredClockSpeed,MemoryType,SMBIOSMemoryType,FormFactor,DeviceLocator,TypeDetail | ConvertTo-Json -Compress",
+            ]
+        )
+        try:
+            items = json.loads(raw)
+            if isinstance(items, dict):
+                items = [items]
+            for item in items or []:
+                speed = item.get("ConfiguredClockSpeed") or item.get("Speed")
+                part_number = str(item.get("PartNumber") or "Unknown").strip()
+                mem_type = infer_ram_type(
+                    item.get("MemoryType"),
+                    item.get("SMBIOSMemoryType"),
+                    part_number,
+                    speed,
+                )
+                modules.append(
+                    {
+                        "manufacturer": str(item.get("Manufacturer") or "Unknown").strip(),
+                        "partNumber": part_number,
+                        "capacity": format_gb(item.get("Capacity")),
+                        "speed": f"{speed} MT/s" if isinstance(speed, (int, float)) and speed else "N/A",
+                        "type": mem_type,
+                        "formFactor": FORM_FACTOR_CIM.get(item.get("FormFactor"), "N/A"),
+                        "locator": str(item.get("DeviceLocator") or "N/A").strip(),
+                    }
+                )
+            if modules:
+                result["source"] = "Win32_PhysicalMemory (CIM)"
+        except (json.JSONDecodeError, TypeError, ValueError):
+            pass
+    elif system == "Linux":
+        raw = run_command(["dmidecode", "-t", "memory"])
+        if raw:
+            blocks = [b for b in raw.split("Handle ") if "Memory Device" in b]
+            for block in blocks:
+                def field(name: str) -> str:
+                    match = re.search(rf"^\s*{re.escape(name)}:\s*(.+)$", block, re.MULTILINE)
+                    return match.group(1).strip() if match else "N/A"
+                size = field("Size")
+                if size == "No Module Installed":
+                    continue
+                if size == "N/A" or not size:
+                    continue
+                modules.append(
+                    {
+                        "manufacturer": field("Manufacturer"),
+                        "partNumber": field("Part Number"),
+                        "capacity": size,
+                        "speed": field("Speed"),
+                        "type": normalize_ram_type(field("Type")),
+                        "formFactor": field("Form Factor"),
+                        "locator": field("Locator"),
+                    }
+                )
+            if modules:
+                result["source"] = "dmidecode (SMBIOS)"
+        if not modules:
+            lshw = run_command(["lshw", "-short", "-C", "memory"])
+            if lshw:
+                result["source"] = "lshw"
+                result["moduleNames"] = lshw[:500]
+    elif system == "Darwin":
+        raw = run_command(["system_profiler", "SPMemoryDataType"])
+        for block in raw.split("\n\n"):
+            if "Size:" not in block:
+                continue
+            def sp_field(name: str) -> str:
+                match = re.search(rf"^\s*{re.escape(name)}:\s*(.+)$", block, re.MULTILINE)
+                return match.group(1).strip() if match else "N/A"
+            modules.append(
+                {
+                    "manufacturer": sp_field("Manufacturer"),
+                    "partNumber": sp_field("Part Number"),
+                    "capacity": sp_field("Size"),
+                    "speed": sp_field("Speed"),
+                    "type": normalize_ram_type(sp_field("Type")),
+                    "formFactor": sp_field("Form Factor"),
+                    "locator": sp_field("BANK / ROW"),
+                }
+            )
+        if modules:
+            result["source"] = "system_profiler SPMemoryDataType"
+
+    if modules:
+        types = sorted({m["type"] for m in modules if m["type"] not in ("N/A", "Unknown", "Not exposed")})
+        speeds = sorted({m["speed"] for m in modules if m["speed"] != "N/A"})
+        forms = sorted({m["formFactor"] for m in modules if m["formFactor"] != "N/A"})
+        result.update(
+            {
+                "ramType": ", ".join(types) if types else "Unknown",
+                "ramSpeed": ", ".join(speeds) if speeds else "N/A",
+                "ramFormFactor": ", ".join(forms) if forms else "N/A",
+                "ramSlots": f"{len(modules)} module(s) detected",
+                "moduleNames": " | ".join(
+                    f"{m['manufacturer']} {m['partNumber']} ({m['capacity']}, {m['type']}, {m['speed']})".replace("  ", " ")
+                    for m in modules
+                ),
+                "modules": modules,
+            }
+        )
+    return result
+
+
 def get_memory_specs() -> dict[str, Any]:
     total = available = used = free = percent_used = None
     swap_total = swap_used = swap_percent = None
@@ -297,14 +465,28 @@ def get_memory_specs() -> dict[str, Any]:
             total = int(out)
             source = "sysctl"
 
+    hardware = get_ram_hardware()
     return {
         "ramTotal": format_bytes(total),
+        "ramTotalGB": format_gb(total),
         "ramAvailable": format_bytes(available),
+        "ramAvailableGB": format_gb(available),
         "ramUsed": format_bytes(used),
+        "ramUsedGB": format_gb(used),
         "ramFree": format_bytes(free),
+        "ramFreeGB": format_gb(free),
         "ramPercent": f"{percent_used:.1f}%" if percent_used is not None else "N/A",
+        "ramType": hardware["ramType"],
+        "ramSpeed": hardware["ramSpeed"],
+        "ramFormFactor": hardware["ramFormFactor"],
+        "ramSlots": hardware["ramSlots"],
+        "moduleNames": hardware["moduleNames"],
+        "modules": hardware["modules"],
+        "hardwareSource": hardware["source"],
         "swapTotal": format_bytes(swap_total),
+        "swapTotalGB": format_gb(swap_total),
         "swapUsed": format_bytes(swap_used),
+        "swapUsedGB": format_gb(swap_used),
         "swapPercent": f"{swap_percent:.1f}%" if swap_percent is not None else "N/A",
         "memorySource": source,
     }
@@ -313,6 +495,8 @@ def get_memory_specs() -> dict[str, Any]:
 def get_storage_specs() -> dict[str, Any]:
     partitions: list[dict[str, str]] = []
     read_bytes = write_bytes = read_count = write_count = None
+    seen_devices: set[str] = set()
+    drive_total = drive_used = drive_free = 0
 
     if psutil is not None:
         for part in safe(psutil.disk_partitions, []):
@@ -326,12 +510,20 @@ def get_storage_specs() -> dict[str, Any]:
                         "total": format_bytes(usage.total),
                         "used": format_bytes(usage.used),
                         "free": format_bytes(usage.free),
+                        "totalGB": format_gb(usage.total),
+                        "usedGB": format_gb(usage.used),
+                        "freeGB": format_gb(usage.free),
                         "percent": f"{usage.percent:.1f}%",
                     }
                 )
+                if part.device not in seen_devices:
+                    seen_devices.add(part.device)
+                    drive_total += usage.total
+                    drive_used += usage.used
+                    drive_free += usage.free
         io = safe(psutil.disk_io_counters, None)
         if io:
-            read_bytes, write_bytes = format_bytes(io.read_bytes), format_bytes(io.write_bytes)
+            read_bytes, write_bytes = format_gb(io.read_bytes), format_gb(io.write_bytes)
             read_count, write_count = io.read_count, io.write_count
 
     home = os.path.expanduser("~")
@@ -341,10 +533,18 @@ def get_storage_specs() -> dict[str, Any]:
         "total": format_bytes(disk.total) if disk else "N/A",
         "used": format_bytes(disk.used) if disk else "N/A",
         "free": format_bytes(disk.free) if disk else "N/A",
+        "totalGB": format_gb(disk.total) if disk else "N/A",
+        "usedGB": format_gb(disk.used) if disk else "N/A",
+        "freeGB": format_gb(disk.free) if disk else "N/A",
         "percent": percent(disk.used, disk.total) if disk else "N/A",
+        "driveCount": len(seen_devices) if seen_devices else (1 if disk else 0),
+        "allDrivesTotalGB": format_gb(drive_total) if seen_devices else "N/A",
+        "allDrivesUsedGB": format_gb(drive_used) if seen_devices else "N/A",
+        "allDrivesFreeGB": format_gb(drive_free) if seen_devices else "N/A",
+        "allDrivesPercent": percent(drive_used, drive_total) if seen_devices else "N/A",
         "partitions": partitions,
-        "readBytes": read_bytes or "N/A",
-        "writeBytes": write_bytes or "N/A",
+        "readGB": read_bytes or "N/A",
+        "writeGB": write_bytes or "N/A",
         "readCount": read_count if read_count is not None else "N/A",
         "writeCount": write_count if write_count is not None else "N/A",
     }

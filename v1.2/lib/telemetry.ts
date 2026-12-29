@@ -20,15 +20,22 @@ export interface ComputeSpecs {
 }
 
 export interface MemorySpecs {
-  deviceMemory: string;
+  ramReported: string;
+  ramType: string;
   jsHeapSizeLimit: string;
-  totalJSHeapSize: string;
-  usedJSHeapSize: string;
+  jsHeapTotal: string;
+  jsHeapUsed: string;
+  jsHeapAvailable: string;
   heapUsagePct: string;
   storageQuota: string;
   storageUsage: string;
+  storageFree: string;
   storageUsagePct: string;
+  storageQuotaGB: string;
+  storageUsageGB: string;
+  storageFreeGB: string;
   storagePersisted: string;
+  storageCrossOriginIsolated: string;
 }
 
 export interface NetworkSpecs {
@@ -326,15 +333,26 @@ async function getMemorySpecs(): Promise<MemorySpecs> {
 
   let quota = 'N/A';
   let usage = 'N/A';
+  let free = 'N/A';
   let usagePct = 'N/A';
+  let quotaGB = 'N/A';
+  let usageGB = 'N/A';
+  let freeGB = 'N/A';
   let persisted = 'N/A';
 
   if (storage?.estimate) {
     try {
       const estimate = await storage.estimate();
-      quota = formatBytes(estimate.quota ?? 0);
-      usage = formatBytes(estimate.usage ?? 0);
-      usagePct = estimate.quota ? percent(estimate.usage ?? 0, estimate.quota) : 'N/A';
+      const q = estimate.quota ?? 0;
+      const u = estimate.usage ?? 0;
+      const f = Math.max(0, q - u);
+      quota = formatBytes(q);
+      usage = formatBytes(u);
+      free = formatBytes(f);
+      quotaGB = formatGB(q);
+      usageGB = formatGB(u);
+      freeGB = formatGB(f);
+      usagePct = q ? percent(u, q) : 'N/A';
     } catch (error) {
       console.error('Storage estimate failed', error);
     }
@@ -347,16 +365,27 @@ async function getMemorySpecs(): Promise<MemorySpecs> {
     }
   }
 
+  const heapLimit = memory?.jsHeapSizeLimit ?? 0;
+  const heapUsed = memory?.usedJSHeapSize ?? 0;
+  const heapTotal = memory?.totalJSHeapSize ?? 0;
+
   return {
-    deviceMemory: nav.deviceMemory ? `~${nav.deviceMemory} GB` : 'Unknown',
-    jsHeapSizeLimit: memory ? formatBytes(memory.jsHeapSizeLimit) : 'N/A',
-    totalJSHeapSize: memory ? formatBytes(memory.totalJSHeapSize) : 'N/A',
-    usedJSHeapSize: memory ? formatBytes(memory.usedJSHeapSize) : 'N/A',
-    heapUsagePct: memory ? percent(memory.usedJSHeapSize, memory.jsHeapSizeLimit) : 'N/A',
+    ramReported: nav.deviceMemory ? `~${nav.deviceMemory} GB (browser-reported)` : 'Unknown',
+    ramType: 'Not exposed by browser (use Python v1.3 for DDR4/DDR5)',
+    jsHeapSizeLimit: memory ? formatBytes(heapLimit) : 'N/A',
+    jsHeapTotal: memory ? formatBytes(heapTotal) : 'N/A',
+    jsHeapUsed: memory ? formatBytes(heapUsed) : 'N/A',
+    jsHeapAvailable: memory ? formatBytes(Math.max(0, heapLimit - heapUsed)) : 'N/A',
+    heapUsagePct: memory ? percent(heapUsed, heapLimit) : 'N/A',
     storageQuota: quota,
     storageUsage: usage,
+    storageFree: free,
     storageUsagePct: usagePct,
+    storageQuotaGB: quotaGB,
+    storageUsageGB: usageGB,
+    storageFreeGB: freeGB,
     storagePersisted: persisted,
+    storageCrossOriginIsolated: window.crossOriginIsolated ? 'Yes' : 'No',
   };
 }
 
@@ -545,4 +574,8 @@ function formatBytes(bytes: number, decimals = 2): string {
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+}
+
+function formatGB(bytes: number): string {
+  return `${(bytes / (1024 ** 3)).toFixed(2)} GB`;
 }

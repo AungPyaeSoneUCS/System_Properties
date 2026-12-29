@@ -79,16 +79,23 @@ export default function Display() {
 
           <section className="module">
             <h2>// MEMORY_BANK</h2>
-            <Row label="RAM (Est)*" value={specs.memory.deviceMemory} highlight />
-            <div className="disclaimer">* Browser sandboxing limits RAM reporting (~8GB max).</div>
-            <Row label="HEAP USED" value={specs.memory.usedJSHeapSize} />
-            <Row label="HEAP TOTAL" value={specs.memory.totalJSHeapSize} />
-            <Row label="HEAP LIMIT" value={specs.memory.jsHeapSizeLimit} />
+            <Row label="RAM (Est)*" value={specs.memory.ramReported} highlight />
+            <Row label="RAM TYPE" value={specs.memory.ramType} />
+            <div className="disclaimer">* Browser sandboxing limits RAM amount (~8GB max) and hides DDR4/DDR5 type. Use Python v1.3 for real RAM modules.</div>
+            <Row label="JS HEAP USED" value={specs.memory.jsHeapUsed} />
+            <Row label="JS HEAP TOTAL" value={specs.memory.jsHeapTotal} />
+            <Row label="JS HEAP FREE" value={specs.memory.jsHeapAvailable} />
+            <Row label="JS HEAP LIMIT" value={specs.memory.jsHeapSizeLimit} />
             <Row label="HEAP LOAD" value={specs.memory.heapUsagePct} highlight={specs.memory.heapUsagePct !== 'N/A'} />
-            <Row label="STORAGE QUOTA" value={specs.memory.storageQuota} />
-            <Row label="STORAGE USED" value={specs.memory.storageUsage} />
+            <Row label="ORIGIN QUOTA" value={specs.memory.storageQuotaGB} highlight />
+            <Row label="ORIGIN USED" value={specs.memory.storageUsageGB} />
+            <Row label="ORIGIN FREE" value={specs.memory.storageFreeGB} highlight />
             <Row label="STORAGE LOAD" value={specs.memory.storageUsagePct} />
+            <Row label="QUOTA (BYTES)" value={specs.memory.storageQuota} />
+            <Row label="USED (BYTES)" value={specs.memory.storageUsage} />
+            <Row label="FREE (BYTES)" value={specs.memory.storageFree} />
             <Row label="PERSISTED" value={specs.memory.storagePersisted} />
+            <Row label="CROSS-ORIGIN ISO" value={specs.memory.storageCrossOriginIsolated} />
           </section>
 
           <section className="module">

@@ -39,7 +39,7 @@
 A Next.js 16 / React 19 re-implementation of the System-Probe dashboard with the same terminal/cyberpunk UI and expanded browser-sandboxed telemetry:
 
 - **🖥️ Compute & OS:** Logical cores, platform/architecture/bitness, device model, client brands, GPU vendor/renderer/WebGL version, screen & available resolution, color depth, pixel ratio, orientation, touch points, timezone, languages, user agent.
-- **🧠 Memory & Storage:** Approximate device RAM, JS heap used/total/limit/load %, origin storage quota/usage/load %, storage persistence.
+- **🧠 Memory & Storage:** Approximate device RAM (browser-reported), RAM type note (DDR4/DDR5 is OS-only; see Python v1.3), JS heap used/total/free/limit/load %, origin storage quota/used/free shown in GB plus raw bytes, usage %, storage persistence and cross-origin isolation.
 - **📡 Network:** Online status, public IP, ISP/ASN, city/region/country/postal, IP timezone & coordinates, downlink, RTT, effective type, connection type, Save-Data.
 - **📍 Geolocation:** Coordinates, accuracy and permission state (browser permission required).
 - **🔋 Power Cell:** Battery level (rounded + raw), power state, charging flag, human-readable time to full/remaining, OS charge/discharge time, live level-trend rate (%/min) with estimated time when the browser masks it, battery & wake-lock API support.

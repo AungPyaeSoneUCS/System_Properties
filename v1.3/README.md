@@ -40,7 +40,7 @@
 Unlike the browser-sandboxed Angular (v1.0) and Next.js (v1.2) editions, the Python version reads **full host PC info and live status** directly from the OS and serves them on a terminal-style local web dashboard. Uses only the Python standard library; [`psutil`](https://pypi.org/project/psutil/) is optional and unlocks CPU/process/partition/network-I/O/sensor details.
 
 - **🖥️ Compute & OS:** Logical & physical CPU cores, CPU model/frequency/load/per-core usage, load average, OS name/release/version/architecture/bitness, hostname, user, Python version, display resolution, GPU vendor/renderer/driver.
-- **🧠 Memory & Storage:** RAM total/used/available/free/load %, swap total/used/load %, home disk total/used/free/load %, disk partitions (device, mount, fs type, capacity, usage), disk read/write totals & operation counts.
+- **🧠 Memory & Storage:** RAM type (DDR4/DDR5/LPDDR via SMBIOS/CIM), speed, form factor, module names/slots, RAM total/used/available/free in GB and load %, swap total/used in GB and load %, per-partition total/used/free in GB with load, all-drives total/used/free space, disk read/write totals & operation counts.
 - **📡 Network:** Public & local IP, ISP/ASN, city/region/country/postal, network interfaces (MAC, IPv4/IPv6, link status/speed/duplex/MTU), traffic bytes/packets/errors/drops, active connection count.
 - **📍 Geo Tracker:** Approximate coordinates and timezone derived from the public IP lookup.
 - **🔋 Power Cell:** Battery level (rounded + raw), power state, charging status, human-readable OS time to full/remaining, level-trend charge rate (%/min) and estimated time when the OS does not expose it, voltage/energy/power draw when available.
