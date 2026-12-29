@@ -1,6 +1,6 @@
 <div class="terminal-container">
   <header class="scanline">
-    <h1>>> SYSTEM_PROBE_v1.0</h1>
+    <h1>>> SYSTEM_PROBE_v1.1 [PWA]</h1>
     <div class="status" [class.blink]="loading()">
       {{ loading() ? 'INITIALIZING...' : 'ONLINE' }}
     </div>
@@ -125,5 +125,9 @@
     <button (click)="refreshData()" [disabled]="loading()">
       [{{ loading() ? 'SCANNING...' : 'RE-SCAN SYSTEM' }}]
     </button>
+    <button *ngIf="installPrompt()" (click)="installApp()" class="install-btn">
+      [INSTALL APP]
+    </button>
+    <span class="pwa-status" *ngIf="installed()">[INSTALLED]</span>
   </footer>
 </div>

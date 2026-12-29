@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getBatterySpecs, getSystemSpecs, type SystemSpecs } from '@/lib/telemetry';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 function Row({
   label,
   value,
@@ -23,6 +28,8 @@ function Row({
 export default function Display() {
   const [specs, setSpecs] = useState<SystemSpecs | null>(null);
   const [loading, setLoading] = useState(true);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
 
   const refreshData = useCallback(async () => {
     setLoading(true);
@@ -42,8 +49,32 @@ export default function Display() {
         .then((battery) => setSpecs((current) => (current ? { ...current, battery } : current)))
         .catch(() => undefined);
     }, 30000);
-    return () => clearInterval(timer);
+
+    setInstalled(window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
   }, [refreshData]);
+
+  const installApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') setInstallPrompt(null);
+    setInstallPrompt(null);
+  };
 
   return (
     <div className="terminal-container">
@@ -178,6 +209,12 @@ export default function Display() {
         <button onClick={() => void refreshData()} disabled={loading}>
           [{loading ? 'SCANNING...' : 'RE-SCAN SYSTEM'}]
         </button>
+        {installPrompt && !installed && (
+          <button className="install-btn" onClick={() => void installApp()}>
+            [INSTALL APP]
+          </button>
+        )}
+        {installed && <span className="pwa-status">[INSTALLED]</span>}
       </footer>
     </div>
   );

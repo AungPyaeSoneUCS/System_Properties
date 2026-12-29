@@ -48,9 +48,11 @@ It is published from the `gh-pages` branch via GitHub Pages; run `npm run deploy
 
 | Version | Directory | Stack | How to run |
 | --- | --- | --- | --- |
-| **v1.0** (original) | `/` | Angular 21 | `run.bat` / `run.sh` or GitHub Pages |
-| **v1.2** | [`v1.2/`](v1.2/README.md) | Next.js 16 / React 19 | `v1.2/run.bat` / `v1.2/run.sh` |
-| **v1.3** | [`v1.3/`](v1.3/README.md) | Python 3 (stdlib) | `v1.3/run.bat` / `v1.3/run.sh` |
+| **v1.1** (original, upgraded) | `/` | Angular 21 | `run.bat` / `run.sh` or GitHub Pages |
+| **v1.2.1** | [`v1.2/`](v1.2/README.md) | Next.js 16 / React 19 | `v1.2/run.bat` / `v1.2/run.sh` |
+| **v1.4** | [`v1.3/`](v1.3/README.md) | Python 3 (stdlib) | `v1.3/run.bat` / `v1.3/run.sh` |
+
+All three editions are installable PWAs (web app manifest, icons, service worker and `[INSTALL APP]` button in supported browsers).
 
 > [!TIP]
 > The Angular and Next.js editions read what the browser sandbox exposes. The Python edition queries the host OS directly and serves the results on a local dashboard.
@@ -68,9 +70,10 @@ Every edition collects a full PC profile plus live health/status indicators:
 - **🔋 Power Cell:** Battery level (rounded + raw), power state, charging flag, human-readable time to full/remaining, OS-reported charge/discharge time, live level-trend rate (%/min) and estimated time when the OS/browser masks it, voltage/energy/power draw (Python), wake-lock API support.
 - **📊 System Status:** Uptime, boot time, local/UTC time, CPU/RAM/disk load percentages, process & thread counts, temperature/fan sensors (where exposed), frame rate, navigation timing (DNS/TCP/TLS/TTFB/load), secure context, cookies, DNT, color scheme.
 - **🔄 Re-scan:** Refresh telemetry directly from the UI.
+- **📲 PWA Install:** Every edition ships with a web app manifest, icons, a service worker (offline app shell caching) and an in-app `[INSTALL APP]` button where supported by the browser.
 
 > [!IMPORTANT]
-> Browser editions (v1.0 / v1.2) are sandboxed, so OS-level values such as CPU load, physical cores, disk partitions and temperature are unavailable there; the Python edition (v1.3) queries the host OS directly and reports them.
+> Browser editions (v1.1 Angular / v1.2 Next.js) are sandboxed, so OS-level values such as CPU load, physical cores, disk partitions and temperature are unavailable there; the Python edition (v1.4) queries the host OS directly and reports them.
 
 ---
 
@@ -80,9 +83,13 @@ Every edition collects a full PC profile plus live health/status indicators:
 System-Probe/
 ├── assets/
 │   └── header.svg                 # Animated terminal banner (this README)
-├── public/
-│   └── favicon.ico
-├── src/                           # v1.0 — Angular 21 application
+├── public/                        # PWA manifest, icons & service worker
+│   ├── favicon.ico
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── manifest.webmanifest
+│   └── sw.js
+├── src/                           # v1.1 — Angular 21 application
 │   ├── app/
 │   │   ├── components/display/    # Terminal grid UI (+ specs)
 │   │   ├── services/telemetry.ts  # Browser API + ipapi.co collection
@@ -95,17 +102,18 @@ System-Probe/
 ├── v1.2/                          # Next.js 16 / React 19 edition
 │   ├── assets/header.svg          # Animated v1.2 banner
 │   ├── app/                       # App Router: layout, page, globals.css
-│   ├── components/Display.tsx     # Client dashboard
+│   ├── components/                # Display.tsx + PwaRegister.tsx
 │   ├── lib/telemetry.ts           # Browser API + ipapi.co collection
+│   ├── public/                    # PWA manifest, icons & service worker
 │   ├── next.config.ts
-│   ├── package.json               # version 1.2.0
+│   ├── package.json               # version 1.2.1
 │   ├── README.md
 │   ├── run.bat / run.sh
 │   └── tsconfig.json
-├── v1.3/                          # Python 3 edition
-│   ├── assets/header.svg          # Animated v1.3 banner
+├── v1.3/                          # v1.4 Python 3 edition
+│   ├── assets/header.svg          # Animated banner
 │   ├── app.py                     # Stdlib HTTP server + host telemetry
-│   ├── static/                    # index.html, style.css, app.js
+│   ├── static/                    # index.html, style.css, app.js, PWA manifest/sw/icons
 │   ├── README.md
 │   └── run.bat / run.sh
 ├── .editorconfig
@@ -128,9 +136,9 @@ Double-click the launcher for your OS — it checks the runtime, installs depend
 
 | Edition | Windows | macOS / Linux | URL |
 | --- | --- | --- | --- |
-| v1.0 (Angular) | `run.bat` | `./run.sh` | `http://localhost:4200/` |
-| v1.2 (Next.js) | `v1.2\run.bat` | `bash v1.2/run.sh` | `http://localhost:3000/` |
-| v1.3 (Python) | `v1.3\run.bat` | `bash v1.3/run.sh` | `http://127.0.0.1:8000/` |
+| v1.1 (Angular) | `run.bat` | `./run.sh` | `http://localhost:4200/` |
+| v1.2.1 (Next.js) | `v1.2\run.bat` | `bash v1.2/run.sh` | `http://localhost:3000/` |
+| v1.4 (Python) | `v1.3\run.bat` | `bash v1.3/run.sh` | `http://127.0.0.1:8000/` |
 
 If a `.sh` file is not executable, run `chmod +x <script>.sh` first or invoke it with `bash`. Press `Ctrl+C` in the terminal to stop the server.
 

@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 HOST = "127.0.0.1"
 PORT = 8000
 BASE_DIR = Path(__file__).resolve().parent
@@ -911,6 +911,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send_file("style.css", "text/css; charset=utf-8")
         elif route == "/app.js":
             self._send_file("app.js", "application/javascript; charset=utf-8")
+        elif route == "/manifest.webmanifest":
+            self._send_file("manifest.webmanifest", "application/manifest+json; charset=utf-8")
+        elif route == "/sw.js":
+            self._send_file("sw.js", "application/javascript; charset=utf-8")
+        elif route == "/icon-192.png":
+            self._send_file("icon-192.png", "image/png")
+        elif route == "/icon-512.png":
+            self._send_file("icon-512.png", "image/png")
         elif route == "/api/specs":
             payload = json.dumps(get_system_specs()).encode("utf-8")
             self._send(200, payload, "application/json; charset=utf-8")

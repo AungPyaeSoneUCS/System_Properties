@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-00ff41?style=for-the-badge&amp;logo=semver" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/version-1.2.1-00ff41?style=for-the-badge&amp;logo=semver" alt="Version 1.2.1">
+  <img src="https://img.shields.io/badge/PWA-installable-0FF?style=for-the-badge&amp;logo=pwa" alt="PWA installable">
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&amp;logoColor=white&amp;style=for-the-badge" alt="Next.js 16">
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&amp;logoColor=black&amp;style=for-the-badge" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&amp;logoColor=white&amp;style=for-the-badge" alt="TypeScript">
@@ -45,9 +46,10 @@ A Next.js 16 / React 19 re-implementation of the System-Probe dashboard with the
 - **🔋 Power Cell:** Battery level (rounded + raw), power state, charging flag, human-readable time to full/remaining, OS charge/discharge time, live level-trend rate (%/min) with estimated time when the browser masks it, battery & wake-lock API support.
 - **📊 System Status:** Frame rate (FPS), page uptime, DOM/load timing, DNS/TCP/TLS/TTFB, viewport, secure context, cross-origin isolation, cookies, DNT, color scheme, reduced motion, mobile.
 - **🔄 Re-scan:** Refresh all telemetry on demand.
+- **📲 PWA Install:** Manifest, icons, service worker (app-shell caching) and `[INSTALL APP]` button in Chromium browsers.
 
 > [!NOTE]
-> Browser sandboxing hides OS-level metrics (CPU load, physical cores, disk partitions, temperatures). For full host PC info and status, see the [Python v1.3 edition](../v1.3/README.md).
+> Browser sandboxing hides OS-level metrics (CPU load, physical cores, disk partitions, temperatures). For full host PC info and status, see the [Python v1.4 edition](../v1.3/README.md).
 
 ---
 
@@ -62,11 +64,13 @@ v1.2/
 │   ├── layout.tsx            # Root layout & metadata
 │   └── page.tsx              # Renders <Display />
 ├── components/
-│   └── Display.tsx           # 'use client' dashboard + refresh button
+│   ├── Display.tsx           # 'use client' dashboard + refresh/install buttons
+│   └── PwaRegister.tsx       # Service worker registration
 ├── lib/
 │   └── telemetry.ts          # Typed browser API + ipapi.co collection
+├── public/                   # PWA manifest, icons & service worker
 ├── next.config.ts            # Turbopack root scoped to v1.2
-├── package.json              # version 1.2.0 (dev / build / start / typecheck)
+├── package.json              # version 1.2.1 (dev / build / start / typecheck)
 ├── package-lock.json
 ├── run.bat / run.sh          # Auto-setup + launch at :3000
 ├── tsconfig.json

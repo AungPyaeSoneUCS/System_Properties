@@ -1,6 +1,9 @@
 const statusEl = document.getElementById('status');
 const gridEl = document.getElementById('grid');
 const rescanBtn = document.getElementById('rescan');
+const installBtn = document.getElementById('install');
+const pwaState = document.getElementById('pwa-state');
+let deferredInstallPrompt = null;
 
 function esc(value) {
   return String(value ?? 'N/A')
@@ -186,6 +189,46 @@ async function refreshBattery() {
 
 rescanBtn.addEventListener('click', refreshData);
 setInterval(() => void refreshBattery(), 30000);
+
+function setupPwa() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => console.error('SW registration failed', err));
+    });
+  }
+
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isInstalled) {
+    pwaState.hidden = false;
+    return;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installBtn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+    pwaState.hidden = false;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try {
+      await deferredInstallPrompt.userChoice;
+    } catch (_) {
+      // ignore
+    }
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+}
+
+setupPwa();
 
 async function refreshData() {
   statusEl.textContent = 'INITIALIZING...';

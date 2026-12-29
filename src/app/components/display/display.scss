@@ -111,6 +111,23 @@ header {
 .controls {
   margin-top: 3rem;
   text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  .pwa-status {
+    color: #0ff;
+    font-size: 0.9rem;
+    padding: 0.8rem 0;
+  }
+
+  .install-btn {
+    border-color: #0ff;
+    color: #0ff;
+    box-shadow: 0 0 5px #0ff;
+  }
 
   button {
     background: transparent;

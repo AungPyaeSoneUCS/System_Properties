@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 echo "============================================"
-echo "  System-Probe v1.3 (Python) - Launching"
+echo "  System-Probe v1.4 (Python) - Launching"
 echo "============================================"
 echo
 

@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>System-Probe v1.3 | Python</title>
+  <meta name="theme-color" content="#00ff41">
+  <meta name="description" content="Python host-system telemetry dashboard with terminal aesthetics.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <title>System-Probe v1.4 | Python PWA</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="terminal-container">
     <header>
-      <h1>&gt;&gt; SYSTEM_PROBE_v1.3 [PYTHON]</h1>
+      <h1>&gt;&gt; SYSTEM_PROBE_v1.4 [PYTHON PWA]</h1>
       <div id="status" class="status blink">INITIALIZING...</div>
     </header>
 
@@ -17,6 +24,8 @@
 
     <footer class="controls">
       <button id="rescan" type="button" disabled>[SCANNING...]</button>
+      <button id="install" type="button" class="install-btn" hidden>[INSTALL APP]</button>
+      <span id="pwa-state" class="pwa-status" hidden>[INSTALLED]</span>
     </footer>
   </div>
   <script src="/app.js"></script>

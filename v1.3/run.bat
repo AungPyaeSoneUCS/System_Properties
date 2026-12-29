@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ============================================
-echo   System-Probe v1.3 (Python) - Launching
+echo   System-Probe v1.4 (Python PWA) - Launching
 echo ============================================
 echo.
 
